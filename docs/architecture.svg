@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">对照台架构</title>
+  <desc id="desc">浏览器把题目交给 Planner、Retriever、Verifier、Synthesizer。检索器在 12 月 5 日换成知乎搜索，验证规则不动。</desc>
+  <rect width="960" height="520" fill="#f6f1e7"/>
+  <text x="40" y="48" fill="#1c1915" font-family="Palatino, Songti SC, serif" font-size="28">对照台 · 引用不丢的流水线</text>
+  <text x="40" y="76" fill="#5c564c" font-family="ui-sans-serif, sans-serif" font-size="14">赛前冻结语料。开赛只替换虚线框里的检索器。</text>
+
+  <g font-family="ui-sans-serif, sans-serif" font-size="14" fill="#1c1915">
+    <rect x="40" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="115" y="150" text-anchor="middle" font-weight="700">浏览器</text>
+    <text x="115" y="172" text-anchor="middle" fill="#5c564c">三键选题 · 抽屉</text>
+
+    <rect x="250" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="325" y="150" text-anchor="middle" font-weight="700">Planner</text>
+    <text x="325" y="172" text-anchor="middle" fill="#5c564c">2 个可核验子问题</text>
+
+    <rect x="460" y="110" width="170" height="92" rx="6" fill="#fff" stroke="#8d2f2f" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="545" y="146" text-anchor="middle" font-weight="700">Retriever</text>
+    <text x="545" y="168" text-anchor="middle" fill="#5c564c">现在：标签交</text>
+    <text x="545" y="186" text-anchor="middle" fill="#8d2f2f">12-05 → 知乎搜索</text>
+
+    <rect x="690" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="765" y="150" text-anchor="middle" font-weight="700">Verifier</text>
+    <text x="765" y="172" text-anchor="middle" fill="#5c564c">支持 / 反对并列</text>
+
+    <rect x="370" y="300" width="220" height="78" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="480" y="332" text-anchor="middle" font-weight="700">Synthesizer</text>
+    <text x="480" y="354" text-anchor="middle" fill="#5c564c">无编号的句子不得写成事实</text>
+  </g>
+
+  <g stroke="#1c1915" stroke-width="1.5" fill="none">
+    <path d="M190 156 H250"/>
+    <path d="M400 156 H460"/>
+    <path d="M630 156 H690"/>
+    <path d="M765 192 V248 H480 V300"/>
+  </g>
+  <g fill="#1c1915">
+    <path d="M250 151 L240 156 L250 161 Z"/>
+    <path d="M460 151 L450 156 L460 161 Z"/>
+    <path d="M690 151 L680 156 L690 161 Z"/>
+    <path d="M475 300 L480 290 L485 300 Z"/>
+  </g>
+
+  <g font-family="ui-sans-serif, sans-serif" font-size="13">
+    <rect x="40" y="400" width="420" height="80" rx="6" fill="#fff" stroke="#1f6b4a"/>
+    <text x="56" y="430" fill="#1f6b4a" font-weight="700">对照台</text>
+    <text x="56" y="454" fill="#1c1915">冲突召回 1.00 · 两边摘录都留下</text>
+
+    <rect x="500" y="400" width="420" height="80" rx="6" fill="#fff" stroke="#8d2f2f"/>
+    <text x="516" y="430" fill="#8d2f2f" font-weight="700">第一段基线</text>
+    <text x="516" y="454" fill="#1c1915">冲突召回 0.00 · 反对段被丢掉</text>
+  </g>
+</svg>

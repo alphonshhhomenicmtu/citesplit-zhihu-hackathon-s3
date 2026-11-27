@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>对照台 · 知乎黑客松 S3 赛前脚手架</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <p class="kicker">知乎黑客松 S3 · 赛道一 · 五道冲突题</p>
+    <h1>对照台</h1>
+    <p class="lede">一个问题拆成子问题。支持摘录和反对摘录并排，点编号打开出处抽屉。没有出处的句子不会写成事实。语料仍是冻结摘录，12 月 5 日只替换检索器。</p>
+    <img src="/docs/architecture.svg" alt="对照台架构：Planner、Retriever、Verifier、Synthesizer" />
+  </header>
+  <section id="cases" class="cases"></section>
+  <section id="stage" hidden>
+    <ol id="trace"></ol>
+    <div class="split">
+      <article>
+        <h2>报告</h2>
+        <div id="report"></div>
+        <h2>冲突对照</h2>
+        <div id="conflicts"></div>
+      </article>
+      <aside>
+        <h2>原文锚点</h2>
+        <div id="evidence"></div>
+      </aside>
+    </div>
+    <dl id="metrics"></dl>
+  </section>
+  <aside id="drawer" hidden>
+    <div class="drawer-card">
+      <button id="drawer-close" type="button">关闭</button>
+      <p id="drawer-kicker"></p>
+      <h2 id="drawer-title"></h2>
+      <p id="drawer-text"></p>
+    </div>
+  </aside>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>对照台产品说明与路演</title>
+  <style>
+    @page { size: 13.333in 7.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #f6f1e7; color: #1c1915; }
+    body { font-family: "Songti SC", "PingFang SC", Palatino, serif; }
+    .slide {
+      width: 13.333in;
+      height: 7.5in;
+      padding: 0.48in 0.62in 0.42in;
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide:last-child { page-break-after: auto; }
+    .kicker { font: 12px/1.3 ui-sans-serif, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #5c564c; margin: 0; }
+    h1 { font-size: 42px; line-height: 1.15; margin: 0.12in 0 0.08in; font-weight: 700; }
+    h2 { font-size: 28px; margin: 0.08in 0 0.14in; }
+    p { margin: 0.06in 0; font-size: 18px; line-height: 1.45; }
+    .foot { position: absolute; left: 0.62in; right: 0.62in; bottom: 0.28in; font: 12px/1.3 ui-sans-serif, sans-serif; color: #5c564c; display: flex; justify-content: space-between; }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; background: white; }
+    th, td { border-bottom: 1px solid #d9d0c1; text-align: left; padding: 0.08in 0.1in; vertical-align: top; }
+    th { font: 12px/1.3 ui-sans-serif, sans-serif; color: #5c564c; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .good { color: #1f6b4a; font-weight: 700; }
+    .bad { color: #8d2f2f; font-weight: 700; }
+    img.arch, svg.arch { width: 100%; height: 4.55in; object-fit: contain; background: white; border: 1px solid #d9d0c1; }
+    ul { margin: 0.08in 0 0; padding-left: 0.22in; }
+    li { margin: 0.05in 0; font-size: 18px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 0.28in; }
+    .card { background: white; border: 1px solid #d9d0c1; padding: 0.14in 0.16in; }
+    .card strong { display: block; font-size: 16px; margin-bottom: 0.04in; }
+    .card span { font-size: 14px; color: #3d3832; }
+  </style>
+</head>
+<body>
+  <section class="slide">
+    <p class="kicker">知乎黑客松 S3 · 湾区共创季 · 赛道一</p>
+    <h1>对照台</h1>
+    <p>把一个问题拆成可核对的子问题，支持摘录和反对摘录并排。没有出处的句子不写成事实。</p>
+    <p>主奖池 ¥120,000。一等奖 ¥30,000，不分赛道。报名截止 2026-12-04 23:59。开发与提交 12-05 10:00 至 12-07 10:00。决赛 12-19，5 分钟 Demo 加 3 分钟问答。</p>
+    <p>这份文件是赛前产品说明。本地原型可跑。公网 Demo 还没有部署，也还没有报名。</p>
+    <div class="foot"><span>对照台 CiteSplit</span><span>1 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">为什么是这条赛道</p>
+    <h2>初审看场景，不看聊天框</h2>
+    <div class="grid">
+      <div>
+        <p>知乎上同一个问题常常有两套都像真的答案。对照台不选边。它只把两边的原句放在同一张表里，编号可以点开。</p>
+        <p>必交材料是可运行体验链接和产品说明。仓库和演示视频是加分项。本 PDF 就是计划书。决赛另有 7% 给计划书和路演。</p>
+      </div>
+      <table>
+        <tr><th>初审</th><th class="num">权重</th></tr>
+        <tr><td>AI 场景价值</td><td class="num">40%</td></tr>
+        <tr><td>创新度</td><td class="num">25%</td></tr>
+        <tr><td>完成度</td><td class="num">25%</td></tr>
+        <tr><td>产品体验与设计感</td><td class="num">10%</td></tr>
+        <tr><td>决赛：计划书和演示</td><td class="num">7%</td></tr>
+      </table>
+    </div>
+    <div class="foot"><span>权重来自赛事站 2026-11-22 内容接口</span><span>2 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">五道冲突题 · 本地可点</p>
+    <h2>每题两个子问题，两边都有摘录</h2>
+    <table>
+      <tr><th>题目</th><th>冲突点</th></tr>
+      <tr><td>跨境工作，个税看 183 天还是看社保缴纳地？</td><td>居住天数与税收协定；用工地缴纳与远程并不自动参保</td></tr>
+      <tr><td>把文档塞进 RAG，幻觉就会消失吗？</td><td>引用能指向原文；错片段上的编号仍然不是支持</td></tr>
+      <tr><td>「一小时生活圈」等于可以每天跨城通勤吗？</td><td>图定车次与门到门（口岸、安检、接驳）</td></tr>
+      <tr><td>本地无房，就还能按首套利率贷款吗？</td><td>本地无房与全国未结清贷款；结清不等于次日清零</td></tr>
+      <tr><td>非深户小孩，积分够了就有学位吗？</td><td>积分是申请门槛；住房不再自动优先于剩余学位</td></tr>
+    </table>
+    <div class="foot"><span>本地 http://127.0.0.1:8791/ · 免登录 · 无 API key</span><span>3 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">架构 · 12 月 5 日只换一层</p>
+    <h2>验证规则不动，检索器换知乎搜索</h2>
+    <svg class="arch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">对照台架构</title>
+  <desc id="desc">浏览器把题目交给 Planner、Retriever、Verifier、Synthesizer。检索器在 12 月 5 日换成知乎搜索，验证规则不动。</desc>
+  <rect width="960" height="520" fill="#f6f1e7"/>
+  <text x="40" y="48" fill="#1c1915" font-family="Palatino, Songti SC, serif" font-size="28">对照台 · 引用不丢的流水线</text>
+  <text x="40" y="76" fill="#5c564c" font-family="ui-sans-serif, sans-serif" font-size="14">赛前冻结语料。开赛只替换虚线框里的检索器。</text>
+
+  <g font-family="ui-sans-serif, sans-serif" font-size="14" fill="#1c1915">
+    <rect x="40" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="115" y="150" text-anchor="middle" font-weight="700">浏览器</text>
+    <text x="115" y="172" text-anchor="middle" fill="#5c564c">三键选题 · 抽屉</text>
+
+    <rect x="250" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="325" y="150" text-anchor="middle" font-weight="700">Planner</text>
+    <text x="325" y="172" text-anchor="middle" fill="#5c564c">2 个可核验子问题</text>
+
+    <rect x="460" y="110" width="170" height="92" rx="6" fill="#fff" stroke="#8d2f2f" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="545" y="146" text-anchor="middle" font-weight="700">Retriever</text>
+    <text x="545" y="168" text-anchor="middle" fill="#5c564c">现在：标签交</text>
+    <text x="545" y="186" text-anchor="middle" fill="#8d2f2f">12-05 → 知乎搜索</text>
+
+    <rect x="690" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="765" y="150" text-anchor="middle" font-weight="700">Verifier</text>
+    <text x="765" y="172" text-anchor="middle" fill="#5c564c">支持 / 反对并列</text>
+
+    <rect x="370" y="300" width="220" height="78" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="480" y="332" text-anchor="middle" font-weight="700">Synthesizer</text>
+    <text x="480" y="354" text-anchor="middle" fill="#5c564c">无编号的句子不得写成事实</text>
+  </g>
+
+  <g stroke="#1c1915" stroke-width="1.5" fill="none">
+    <path d="M190 156 H250"/>
+    <path d="M400 156 H460"/>
+    <path d="M630 156 H690"/>
+    <path d="M765 192 V248 H480 V300"/>
+  </g>
+  <g fill="#1c1915">
+    <path d="M250 151 L240 156 L250 161 Z"/>
+    <path d="M460 151 L450 156 L460 161 Z"/>
+    <path d="M690 151 L680 156 L690 161 Z"/>
+    <path d="M475 300 L480 290 L485 300 Z"/>
+  </g>
+
+  <g font-family="ui-sans-serif, sans-serif" font-size="13">
+    <rect x="40" y="400" width="420" height="80" rx="6" fill="#fff" stroke="#1f6b4a"/>
+    <text x="56" y="430" fill="#1f6b4a" font-weight="700">对照台</text>
+    <text x="56" y="454" fill="#1c1915">冲突召回 1.00 · 两边摘录都留下</text>
+
+    <rect x="500" y="400" width="420" height="80" rx="6" fill="#fff" stroke="#8d2f2f"/>
+    <text x="516" y="430" fill="#8d2f2f" font-weight="700">第一段基线</text>
+    <text x="516" y="454" fill="#1c1915">冲突召回 0.00 · 反对段被丢掉</text>
+  </g>
+</svg>
+
+    <div class="foot"><span>虚线框是 Retriever。开幕式领 Token 后接入 zhihu-cli。</span><span>4 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">冻结语料上的对照，不是全站检索成绩</p>
+    <h2>冲突召回：对照台 1.00，第一段基线 0.00</h2>
+    <table>
+      <tr><th>题目</th><th class="num">对照台</th><th class="num">只取第一段</th><th>发生了什么</th></tr>
+      <tr><td>个税 / 社保</td><td class="num good">1.00</td><td class="num bad">0.00</td><td>反对摘录被留在表里</td></tr>
+      <tr><td>RAG 与幻觉</td><td class="num good">1.00</td><td class="num bad">0.00</td><td>同上</td></tr>
+      <tr><td>一小时生活圈</td><td class="num good">1.00</td><td class="num bad">0.00</td><td>同上</td></tr>
+      <tr><td>首套利率</td><td class="num good">1.00</td><td class="num bad">0.00</td><td>同上</td></tr>
+      <tr><td>积分与学位</td><td class="num good">1.00</td><td class="num bad">0.00</td><td>同上</td></tr>
+    </table>
+    <p>引用覆盖率 1.00。无证据的子问题会写成「不下结论」，这五题目前都有两边摘录。基线把检索到的第一段标成支持，冲突召回被记成 0。</p>
+    <div class="foot"><span>数字来自 zhihu_s3.pipeline，单元测试锁定</span><span>5 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">12 月 5 日到 7 日</p>
+    <h2>开赛三天做什么，现在还没做什么</h2>
+    <div class="grid">
+      <div>
+        <ul>
+          <li>12-05 10:00 进开幕式，领 Token，不把密钥写进仓库。</li>
+          <li>把 Retriever 从标签交换成知乎搜索和全网搜索。Verifier 仍要求同一子问题有支持又有反对才标冲突。</li>
+          <li>部署免登录公网 Demo，三个按钮改成五题，点编号打开抽屉。</li>
+          <li>交体验链接和本计划书。时间够再交仓库和 5 分钟录屏。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>现在的状态</strong>
+        <span>离线原型。语料是写死的 20 条摘录，不是知乎实时结果。本地 8791 端口可点。没有公网地址，没有报名回执，没有决赛资格。万元级奖金还没有发生。</span>
+      </div>
+    </div>
+    <div class="foot"><span>对照台 · 赛道一 AI × 知识与探索</span><span>6 / 6</span></div>
+  </section>
+</body>
+</html>
