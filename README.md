@@ -4,6 +4,10 @@
 
 官方内容以 2026-11-22 的赛事站 `https://hackathon-s3.event.zhihu.com/api/content` 为准，摘录见 `RUBRIC_AUDIT.md`。报名文案见 `REGISTRATION_COPY_CN.md`，截止 **2026-12-04 23:59**（CST）。
 
+公开仓库：https://github.com/alphonshhhomenicmtu/citesplit-zhihu-hackathon-s3
+
+GitHub Pages（`docs/`）：https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/
+
 ## 跑起来
 
 ```bash
@@ -21,7 +25,7 @@ python app.py
 
 | 文件 | 用途 |
 | --- | --- |
-| `docs/index.html` | GitHub Pages 静态五题。不调用 `/api`。仓库 Pages 指到 `docs/`。 |
+| `docs/index.html` | 静态五题，已挂在 https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/ 。不调用 `/api`。 |
 | `docs/zhihu-s3-pitch-deck.pdf` | 6 页 16:9 产品说明与路演。必交计划书。 |
 | `docs/zhihu-s3-demo-60s-1080p.mp4` | 60 秒 1080p 演示。选交视频。 |
 | `docs/architecture.svg` | 流水线图，已嵌进计划书第 4 页。 |
@@ -49,4 +53,4 @@ Synthesizer 只输出带 [摘录id] 的句子；证据不足只写「不下结�
 
 ## 提交清单（12 月 7 日 10:00 关闭）
 
-必交：公网 Demo、产品说明计划书。选交但建议交：仓库、演示视频。每队 1 个作品，1 条赛道。
+必交：公网 Demo（Pages 链接）、产品说明计划书（`docs/zhihu-s3-pitch-deck.pdf`）。选交但建议交：本仓库、`docs/zhihu-s3-demo-60s-1080p.mp4`。每队 1 个作品，1 条赛道。
