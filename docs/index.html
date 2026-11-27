@@ -26,6 +26,12 @@
     .kicker { letter-spacing: 0.08em; font: 12px/1.4 ui-sans-serif, sans-serif; color: #5c564c; }
     h1 { font-size: 2.4rem; margin: 0.2rem 0 0.4rem; }
     .lede { max-width: 44rem; margin-top: 0; }
+    nav.materials { display: flex; gap: 0.5rem; margin: 0.7rem 0 0.2rem; }
+    nav.materials a, nav.materials button {
+      font: 13px/1 ui-sans-serif, sans-serif; color: #1c1915; background: white;
+      border: 1px solid #d9d0c1; padding: 0.45rem 0.7rem; text-decoration: none; cursor: pointer;
+    }
+    #demo-player { width: 100%; max-height: 280px; background: #111; margin-top: 0.6rem; }
     .stamp {
       display: inline-block;
       margin: 0.2rem 0 0.8rem;
@@ -130,6 +136,11 @@
     <h1>对照台</h1>
     <p class="stamp">离线冻结语料预演版 · 12/05 接入知乎搜索实时检索</p>
     <p class="lede">一个问题拆成两个子问题。支持摘录和反对摘录并排。点编号打开出处抽屉。没有出处的句子不会写成事实。这页不请求服务器，数字来自本地 run_case。</p>
+    <nav class="materials" aria-label="计划书和演示">
+      <a href="./zhihu-s3-pitch-deck.pdf">产品说明 PDF</a>
+      <button type="button" id="play-demo">播放 60 秒演示</button>
+    </nav>
+    <video id="demo-player" hidden controls preload="none" src="./zhihu-s3-demo-60s-1080p.mp4"></video>
     <figure>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="arch-title arch-desc">
         <title id="arch-title">对照台架构</title>
@@ -871,6 +882,11 @@
       buttons.push(button);
       casesEl.append(button);
     }
+    document.querySelector("#play-demo").addEventListener("click", () => {
+      const player = document.querySelector("#demo-player");
+      player.hidden = false;
+      player.play().catch(() => {});
+    });
     document.querySelector("#drawer-close").addEventListener("click", () => { drawer.hidden = true; });
     drawer.addEventListener("click", (event) => {
       if (event.target === drawer) drawer.hidden = true;
