@@ -874,6 +874,13 @@
       }
     }
 
+    function resetDrawer() {
+      drawer.hidden = true;
+      drawerKicker.textContent = "";
+      drawerTitle.textContent = "";
+      drawerText.textContent = "";
+    }
+
     const buttons = [];
     for (const item of cases) {
       const button = el("button", "case");
@@ -882,6 +889,7 @@
       button.addEventListener("click", () => {
         buttons.forEach((node) => node.classList.remove("active"));
         button.classList.add("active");
+        resetDrawer();
         show(item);
       });
       buttons.push(button);
@@ -892,9 +900,9 @@
       player.hidden = false;
       player.play().catch(() => {});
     });
-    document.querySelector("#drawer-close").addEventListener("click", () => { drawer.hidden = true; });
+    document.querySelector("#drawer-close").addEventListener("click", resetDrawer);
     drawer.addEventListener("click", (event) => {
-      if (event.target === drawer) drawer.hidden = true;
+      if (event.target === drawer) resetDrawer();
     });
     buttons[0].click();
   </script>

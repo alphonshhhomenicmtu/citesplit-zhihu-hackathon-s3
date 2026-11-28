@@ -6,8 +6,11 @@ piece that gets replaced by zhihu-cli search. The verifier rules stay.
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
 import time
-from typing import Any
+from typing import Any, Callable
 
 from zhihu_s3.corpus import CASES, PASSAGES, case_by_id, passages_for
 
@@ -18,7 +21,7 @@ def list_cases() -> list[dict[str, str]]:
     return [{"id": case["id"], "title": case["title"], "blurb": case["blurb"]} for case in CASES]
 
 
-def _retrieve(case: dict) -> list[dict[str, Any]]:
+def _retrieve_offline(case: dict) -> list[dict[str, Any]]:
     rows = []
     pool = passages_for(case["id"])
     for sub in case["subquestions"]:
@@ -27,6 +30,62 @@ def _retrieve(case: dict) -> list[dict[str, Any]]:
         matched.sort(key=lambda row: row["id"])
         rows.append({"subquestion": sub, "hits": matched})
     return rows
+
+
+def _run_zhihu_cli_query(query: str, timeout_s: float = 8.0) -> list[dict[str, Any]]:
+    """Invoke `zhihu-cli search --json` (Dec 5 token swap) and normalize hit records."""
+    cli_bin = os.environ.get("ZHIHU_CLI_BIN", "zhihu-cli")
+    proc = subprocess.run(
+        [cli_bin, "search", query, "--json"],
+        capture_output=True,
+        text=True,
+        timeout=timeout_s,
+        check=True,
+    )
+    payload = json.loads(proc.stdout)
+    items = payload if isinstance(payload, list) else payload.get("items", [])
+    normalized: list[dict[str, Any]] = []
+    for idx, item in enumerate(items, 1):
+        if not isinstance(item, dict) or not item.get("text"):
+            continue
+        stance = item.get("stance", "support")
+        if stance not in ("support", "oppose"):
+            stance = "support"
+        normalized.append(
+            {
+                "id": str(item.get("id") or f"zh-{idx}"),
+                "stance": stance,
+                "source": str(item.get("source") or item.get("url") or "zhihu-cli"),
+                "title": str(item.get("title") or "知乎实时检索"),
+                "text": str(item["text"]),
+                "tags": list(item.get("tags") or []),
+            }
+        )
+    return normalized
+
+
+def _retrieve(
+    case: dict,
+    retriever: Callable[[str], list[dict[str, Any]]] | None = None,
+) -> tuple[list[dict[str, Any]], str]:
+    mode = os.environ.get("ZHIHU_RETRIEVER_MODE", "offline").strip().lower()
+    if retriever is None and mode != "zhihu-cli":
+        return _retrieve_offline(case), "offline-corpus"
+
+    query_fn = retriever or _run_zhihu_cli_query
+    try:
+        rows = []
+        total_hits = 0
+        for sub in case["subquestions"]:
+            hits = list(query_fn(sub["text"]))
+            hits.sort(key=lambda row: str(row.get("id", "")))
+            total_hits += len(hits)
+            rows.append({"subquestion": sub, "hits": hits})
+        if total_hits == 0:
+            return _retrieve_offline(case), "offline-corpus-fallback"
+        return rows, "zhihu-cli"
+    except Exception:
+        return _retrieve_offline(case), "offline-corpus-fallback"
 
 
 def _verify(retrieved: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -123,12 +182,15 @@ def naive_baseline(case_id: str) -> dict[str, Any]:
     return {"caseId": case_id, "mode": "naive-first-passage", "claims": claims, "metrics": metrics}
 
 
-def run_case(case_id: str) -> dict[str, Any]:
+def run_case(
+    case_id: str,
+    retriever: Callable[[str], list[dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
     started = time.perf_counter()
     case = case_by_id(case_id)
     trace = [{"stage": "planner", "detail": f"{len(case['subquestions'])} 个子问题"}]
-    retrieved = _retrieve(case)
-    trace.append({"stage": "retriever", "detail": f"{sum(len(bucket['hits']) for bucket in retrieved)} 条摘录"})
+    retrieved, source_mode = _retrieve(case, retriever=retriever)
+    trace.append({"stage": "retriever", "detail": f"{sum(len(bucket['hits']) for bucket in retrieved)} 条摘录 ({source_mode})"})
     claims = _verify(retrieved)
     trace.append({"stage": "verifier", "detail": "支持 / 反对并列则标为冲突，禁止无引用事实句"})
     report = _report(case, claims)
@@ -154,7 +216,7 @@ def run_case(case_id: str) -> dict[str, Any]:
     return {
         "caseId": case["id"],
         "title": case["title"],
-        "source": "offline-corpus",
+        "source": source_mode,
         "trace": trace,
         "claims": claims,
         "conflicts": conflicts,

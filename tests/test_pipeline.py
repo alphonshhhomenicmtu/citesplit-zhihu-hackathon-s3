@@ -73,6 +73,26 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             run_case("missing")
 
+    def test_zhihu_cli_retriever_swap_and_fallback_resilience(self):
+        def fake_live(query: str):
+            return [
+                {"id": "zh-sup", "stance": "support", "source": "zhihu.com/q/1", "title": "知乎正方", "text": f"正方证据：{query[:12]}"},
+                {"id": "zh-opp", "stance": "oppose", "source": "zhihu.com/q/2", "title": "知乎反方", "text": f"反方证据：{query[:12]}"},
+            ]
+
+        live_out = run_case("rag", retriever=fake_live)
+        self.assertEqual(live_out["source"], "zhihu-cli")
+        self.assertEqual(live_out["metrics"]["conflictRecall"], 1.0)
+        self.assertEqual(live_out["metrics"]["citationCoverage"], 1.0)
+
+        def failing_live(_query: str):
+            raise TimeoutError("zhihu-cli timeout")
+
+        fb_out = run_case("rag", retriever=failing_live)
+        self.assertEqual(fb_out["source"], "offline-corpus-fallback")
+        self.assertEqual(fb_out["metrics"]["conflictRecall"], 1.0)
+        self.assertEqual(len(fb_out["conflicts"]), 2)
+
 
 class ApiTests(unittest.TestCase):
     def test_demo_routes(self):

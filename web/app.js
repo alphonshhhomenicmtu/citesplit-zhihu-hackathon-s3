@@ -125,20 +125,39 @@ document.querySelector("#drawer-close").addEventListener("click", () => {
   drawer.hidden = true;
 });
 
+async function fetchJson(url, options) {
+  const res = await fetch(url, options);
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const errBody = await res.json();
+      if (errBody && errBody.detail) detail = `${detail}: ${errBody.detail}`;
+    } catch (_) {
+      // ignore non-JSON error body
+    }
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
 async function boot() {
-  const cases = await fetch("/api/cases").then((res) => res.json());
+  const cases = await fetchJson("/api/cases");
   for (const item of cases) {
     const button = el("button", "case");
     button.append(el("strong", "", item.title), el("span", "", item.blurb));
     button.addEventListener("click", async () => {
       document.querySelectorAll("button.case").forEach((node) => node.classList.remove("active"));
       button.classList.add("active");
-      const result = await fetch("/api/run", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ caseId: item.id }),
-      }).then((res) => res.json());
-      show(result);
+      try {
+        const result = await fetchJson("/api/run", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ caseId: item.id }),
+        });
+        show(result);
+      } catch (err) {
+        reportEl.textContent = `运行失败：${err.message}`;
+      }
     });
     casesEl.append(button);
   }
