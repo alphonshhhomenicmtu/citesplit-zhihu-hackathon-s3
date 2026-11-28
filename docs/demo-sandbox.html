@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CiteSplit 五案冲突沙盘 · Five-case sandbox</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --paper: #f4efe6;
+      --card: #fffdf8;
+      --line: #d9d0c1;
+      --support: #1f6b4a;
+      --oppose: #8d2f2f;
+      --mark: #f3d27a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.55 "Iowan Old Style", Palatino, "Songti SC", "Noto Serif CJK SC", serif;
+    }
+    header, main { max-width: 1120px; margin: 0 auto; padding: 1.25rem 1.1rem 2.5rem; }
+    .kicker { margin: 0; font: 12px/1.4 ui-sans-serif, sans-serif; letter-spacing: 0.06em; color: var(--muted); }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.2; margin: 0.25rem 0 0.4rem; }
+    .lede { max-width: 46rem; margin: 0.2rem 0 0.8rem; }
+    .stamp {
+      display: inline-block;
+      border: 1px solid var(--oppose);
+      color: var(--oppose);
+      background: white;
+      padding: 0.3rem 0.55rem;
+      font: 13px/1.4 ui-sans-serif, sans-serif;
+    }
+    .cases { display: grid; gap: 0.55rem; margin-top: 1rem; }
+    @media (min-width: 900px) {
+      .cases { grid-template-columns: 1fr 1fr; }
+    }
+    button.case {
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 0.75rem 0.85rem;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button.case strong { display: block; }
+    button.case span { color: var(--muted); font-size: 0.92rem; }
+    button.case.active { outline: 2px solid var(--ink); }
+    .metrics { display: grid; grid-template-columns: 1fr; gap: 0.6rem; margin: 1rem 0; }
+    @media (min-width: 800px) {
+      .metrics { grid-template-columns: 1.2fr 0.8fr; }
+    }
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 0.75rem 0.85rem;
+    }
+    .metric h2 { margin: 0 0 0.45rem; font-size: 1rem; }
+    .metric dl { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.8rem; margin: 0; }
+    .metric dt { color: var(--muted); font: 13px/1.35 ui-sans-serif, sans-serif; }
+    .metric dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .split { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
+    @media (min-width: 860px) {
+      .split { grid-template-columns: 1fr 1fr; }
+    }
+    .pane { background: var(--card); border: 1px solid var(--line); padding: 0.8rem; }
+    .pane h2 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+    .hint { margin: 0 0 0.7rem; color: var(--muted); font: 13px/1.4 ui-sans-serif, sans-serif; }
+    button.claim {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: white;
+      border: 1px solid var(--line);
+      margin: 0 0 0.55rem;
+      padding: 0.65rem 0.7rem;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button.claim.live { outline: 2px solid var(--ink); }
+    .status { font: 12px/1.3 ui-sans-serif, sans-serif; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }
+    button.cite {
+      font: 13px/1 ui-sans-serif, sans-serif;
+      background: var(--mark);
+      border: 1px solid #c9a84a;
+      padding: 0.28rem 0.4rem;
+      cursor: pointer;
+    }
+    .trace { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0; margin: 0.8rem 0 0; list-style: none; }
+    .trace li {
+      border: 1px solid var(--line);
+      background: white;
+      padding: 0.28rem 0.45rem;
+      font: 12px/1.35 ui-sans-serif, sans-serif;
+    }
+    #drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 4;
+      width: min(420px, 100%);
+      height: 100%;
+      overflow: auto;
+      background: #fffdf8;
+      border-left: 1px solid var(--line);
+      padding: 1rem 1rem 2rem;
+      box-shadow: -8px 0 24px rgba(28, 25, 21, 0.08);
+    }
+    #drawer[hidden] { display: none; }
+    #drawer-close {
+      font: 13px/1 ui-sans-serif, sans-serif;
+      background: white;
+      border: 1px solid var(--line);
+      padding: 0.4rem 0.6rem;
+      cursor: pointer;
+    }
+    #drawer-kicker { font: 13px/1.4 ui-sans-serif, sans-serif; color: var(--muted); }
+    #drawer h2 { margin: 0.2rem 0 0.5rem; font-size: 1.35rem; }
+    mark { background: var(--mark); }
+    .support { color: var(--support); }
+    .oppose { color: var(--oppose); }
+    footer { max-width: 1120px; margin: 0 auto; padding: 0 1.1rem 2rem; color: var(--muted); font: 13px/1.45 ui-sans-serif, sans-serif; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="kicker">ZHIHU HACKATHON S3 · CITESPLIT · OFFLINE FROZEN CORPUS</p>
+    <h1>五案冲突沙盘</h1>
+    <p class="lede">Five frozen cases, already scored. Click a case. Click a claim. The drawer shows the passage behind that citation. Switching cases closes the drawer. This page does not call FastAPI.</p>
+    <p class="stamp">离线冻结语料预演版 · GitHub Pages 静态页 · 无外部 CDN</p>
+    <div id="cases" class="cases"></div>
+  </header>
+  <main id="stage" hidden>
+    <section class="metrics" aria-label="metrics">
+      <article class="metric">
+        <h2>CiteSplit</h2>
+        <dl id="cs-metrics"></dl>
+      </article>
+      <article class="metric">
+        <h2>Baseline · naive-first-passage</h2>
+        <dl id="base-metrics"></dl>
+      </article>
+    </section>
+    <section class="split">
+      <div class="pane">
+        <h2>CiteSplit 主张</h2>
+        <p class="hint">支持与反对并列，标为冲突。点主张或引用编号打开证据。</p>
+        <div id="cs-claims"></div>
+      </div>
+      <div class="pane">
+        <h2>Baseline 主张</h2>
+        <p class="hint">只贴每个子问题排序后的第一条摘录，并把状态写成支持。冲突召回因此是 0.00。</p>
+        <div id="base-claims"></div>
+      </div>
+    </section>
+    <ol id="trace" class="trace"></ol>
+  </main>
+  <aside id="drawer" hidden aria-hidden="true">
+    <button id="drawer-close" type="button">关闭 Close</button>
+    <p id="drawer-kicker"></p>
+    <h2 id="drawer-title"></h2>
+    <p id="drawer-text"></p>
+  </aside>
+  <footer>
+    数字来自冻结语料上的 <code>run_case</code> 与 <code>naive_baseline</code>。五案都是冲突召回 1.00 / 引用覆盖 1.00 / 无证据占比 0.00，基线冲突召回 0.00。耗时不在此页，因为那是墙上的毫秒，不是冻结分数。
+  </footer>
+  <script>
+    const CASES = [
+  {
+    "meta": {
+      "id": "tax",
+      "title": "跨境工作，个税看 183 天还是看社保缴纳地？",
+      "blurb": "同一条广深港通勤，两套官方口径并排，不合成一句「标准答案」。"
+    },
+    "citesplit": {
+      "caseId": "tax",
+      "title": "跨境工作，个税看 183 天还是看社保缴纳地？",
+      "source": "offline-corpus",
+      "trace": [
+        {
+          "stage": "planner",
+          "detail": "2 个子问题"
+        },
+        {
+          "stage": "retriever",
+          "detail": "4 条摘录"
+        },
+        {
+          "stage": "verifier",
+          "detail": "支持 / 反对并列则标为冲突，禁止无引用事实句"
+        },
+        {
+          "stage": "synthesizer",
+          "detail": "2 组冲突对照"
+        }
+      ],
+      "claims": [
+        {
+          "subquestionId": "sq-residency",
+          "text": "居民个人身份是否由境内居住天数决定？",
+          "status": "contested",
+          "citations": [
+            "tax-183-rule",
+            "tax-183-treaty"
+          ]
+        },
+        {
+          "subquestionId": "sq-social",
+          "text": "社保是不是跟着社保缴纳地走？",
+          "status": "contested",
+          "citations": [
+            "tax-ss-workplace",
+            "tax-ss-remote"
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "subquestionId": "sq-residency",
+          "text": "居民个人身份是否由境内居住天数决定？",
+          "for": [
+            "tax-183-rule"
+          ],
+          "against": [
+            "tax-183-treaty"
+          ]
+        },
+        {
+          "subquestionId": "sq-social",
+          "text": "社保是不是跟着社保缴纳地走？",
+          "for": [
+            "tax-ss-workplace"
+          ],
+          "against": [
+            "tax-ss-remote"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "tax-183-rule",
+          "subquestionId": "sq-residency",
+          "stance": "support",
+          "source": "税法口径摘录",
+          "title": "居住满 183 天构成居民个人",
+          "text": "一个纳税年度内在境内居住累计满 183 天的个人，构成居民个人，就其全球所得征税。"
+        },
+        {
+          "id": "tax-183-treaty",
+          "subquestionId": "sq-residency",
+          "stance": "oppose",
+          "source": "税收协定摘录",
+          "title": "协定居民身份可以覆盖单纯的天数",
+          "text": "与境内签有税收协定的居民，即使停留超过 183 天，仍可能按协定中的居民打破规则确定纳税义务，不能只看天数。"
+        },
+        {
+          "id": "tax-ss-remote",
+          "subquestionId": "sq-social",
+          "stance": "oppose",
+          "source": "跨境用工说明",
+          "title": "远程并不自动在缴纳地参保",
+          "text": "人在港澳、劳动合同不在内地用工主体名下的远程协作，不会因为偶尔进入深圳就自动取得内地缴纳地参保资格。"
+        },
+        {
+          "id": "tax-ss-workplace",
+          "subquestionId": "sq-social",
+          "stance": "support",
+          "source": "社保口径摘录",
+          "title": "用工地缴纳",
+          "text": "在内地就业的职工，社会保险原则上在用工地缴纳，缴纳地决定参保机构和待遇衔接路径。"
+        }
+      ],
+      "report": "# 跨境工作，个税看 183 天还是看社保缴纳地？\n\n下面只写有出处的判断。证据不足的子问题不会被补成事实。\n\n- 居民个人身份是否由境内居住天数决定？：存在冲突证据。[tax-183-rule] [tax-183-treaty]\n- 社保是不是跟着社保缴纳地走？：存在冲突证据。[tax-ss-workplace] [tax-ss-remote]",
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 1.0,
+        "baselineConflictRecall": 0.0
+      }
+    },
+    "baseline": {
+      "caseId": "tax",
+      "mode": "naive-first-passage",
+      "claims": [
+        {
+          "subquestionId": "sq-residency",
+          "text": "居民个人身份是否由境内居住天数决定？",
+          "status": "supported",
+          "citations": [
+            "tax-183-rule"
+          ]
+        },
+        {
+          "subquestionId": "sq-social",
+          "text": "社保是不是跟着社保缴纳地走？",
+          "status": "supported",
+          "citations": [
+            "tax-ss-remote"
+          ]
+        }
+      ],
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 0.0
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "rag",
+      "title": "把文档塞进 RAG，幻觉就会消失吗？",
+      "blurb": "检索能指向原文，但不能代替「这句话被这段话支持」。"
+    },
+    "citesplit": {
+      "caseId": "rag",
+      "title": "把文档塞进 RAG，幻觉就会消失吗？",
+      "source": "offline-corpus",
+      "trace": [
+        {
+          "stage": "planner",
+          "detail": "2 个子问题"
+        },
+        {
+          "stage": "retriever",
+          "detail": "4 条摘录"
+        },
+        {
+          "stage": "verifier",
+          "detail": "支持 / 反对并列则标为冲突，禁止无引用事实句"
+        },
+        {
+          "stage": "synthesizer",
+          "detail": "2 组冲突对照"
+        }
+      ],
+      "claims": [
+        {
+          "subquestionId": "sq-ground",
+          "text": "RAG 是否让回答有机会指向原文？",
+          "status": "contested",
+          "citations": [
+            "rag-pointer",
+            "rag-wrong-chunk"
+          ]
+        },
+        {
+          "subquestionId": "sq-hallu",
+          "text": "有了引用，模型还会不会编造？",
+          "status": "contested",
+          "citations": [
+            "rag-lower",
+            "rag-still"
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "subquestionId": "sq-ground",
+          "text": "RAG 是否让回答有机会指向原文？",
+          "for": [
+            "rag-pointer"
+          ],
+          "against": [
+            "rag-wrong-chunk"
+          ]
+        },
+        {
+          "subquestionId": "sq-hallu",
+          "text": "有了引用，模型还会不会编造？",
+          "for": [
+            "rag-lower"
+          ],
+          "against": [
+            "rag-still"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "rag-pointer",
+          "subquestionId": "sq-ground",
+          "stance": "support",
+          "source": "检索笔记",
+          "title": "检索提供可指向的原文",
+          "text": "RAG 先检索再生成，回答有机会附上原文片段编号，读者可以回到出处核对。"
+        },
+        {
+          "id": "rag-wrong-chunk",
+          "subquestionId": "sq-ground",
+          "stance": "oppose",
+          "source": "失败案例",
+          "title": "检索错片段时引用只是装饰",
+          "text": "如果检索返回的是相邻但不相干的段落，模型仍会生成结论，并把那个段落标成引用。引用存在，不等于句子被支持。"
+        },
+        {
+          "id": "rag-lower",
+          "subquestionId": "sq-hallu",
+          "stance": "support",
+          "source": "评测笔记",
+          "title": "有约束的引用能压低无依据句",
+          "text": "当系统禁止没有片段编号的事实句输出时，无依据幻觉会减少，因为编造失去了出口。"
+        },
+        {
+          "id": "rag-still",
+          "subquestionId": "sq-hallu",
+          "stance": "oppose",
+          "source": "评测笔记",
+          "title": "片段在，句子仍可能越界",
+          "text": "模型会把片段里的条件句写成全称判断，引用编号还在，幻觉并没有消失。"
+        }
+      ],
+      "report": "# 把文档塞进 RAG，幻觉就会消失吗？\n\n下面只写有出处的判断。证据不足的子问题不会被补成事实。\n\n- RAG 是否让回答有机会指向原文？：存在冲突证据。[rag-pointer] [rag-wrong-chunk]\n- 有了引用，模型还会不会编造？：存在冲突证据。[rag-lower] [rag-still]",
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 1.0,
+        "baselineConflictRecall": 0.0
+      }
+    },
+    "baseline": {
+      "caseId": "rag",
+      "mode": "naive-first-passage",
+      "claims": [
+        {
+          "subquestionId": "sq-ground",
+          "text": "RAG 是否让回答有机会指向原文？",
+          "status": "supported",
+          "citations": [
+            "rag-pointer"
+          ]
+        },
+        {
+          "subquestionId": "sq-hallu",
+          "text": "有了引用，模型还会不会编造？",
+          "status": "supported",
+          "citations": [
+            "rag-lower"
+          ]
+        }
+      ],
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 0.0
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "rail",
+      "title": "「一小时生活圈」等于可以每天跨城通勤吗？",
+      "blurb": "车次时刻和门到门不是同一个数。"
+    },
+    "citesplit": {
+      "caseId": "rail",
+      "title": "「一小时生活圈」等于可以每天跨城通勤吗？",
+      "source": "offline-corpus",
+      "trace": [
+        {
+          "stage": "planner",
+          "detail": "2 个子问题"
+        },
+        {
+          "stage": "retriever",
+          "detail": "4 条摘录"
+        },
+        {
+          "stage": "verifier",
+          "detail": "支持 / 反对并列则标为冲突，禁止无引用事实句"
+        },
+        {
+          "stage": "synthesizer",
+          "detail": "2 组冲突对照"
+        }
+      ],
+      "claims": [
+        {
+          "subquestionId": "sq-timetable",
+          "text": "是否存在约一小时的市区到市区车次？",
+          "status": "contested",
+          "citations": [
+            "rail-fast",
+            "rail-dwell"
+          ]
+        },
+        {
+          "subquestionId": "sq-door",
+          "text": "把门到门算进去，还是否适合当作每日通勤承诺？",
+          "status": "contested",
+          "citations": [
+            "rail-walk",
+            "rail-border"
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "subquestionId": "sq-timetable",
+          "text": "是否存在约一小时的市区到市区车次？",
+          "for": [
+            "rail-fast"
+          ],
+          "against": [
+            "rail-dwell"
+          ]
+        },
+        {
+          "subquestionId": "sq-door",
+          "text": "把门到门算进去，还是否适合当作每日通勤承诺？",
+          "for": [
+            "rail-walk"
+          ],
+          "against": [
+            "rail-border"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "rail-dwell",
+          "subquestionId": "sq-timetable",
+          "stance": "oppose",
+          "source": "时刻表摘录",
+          "title": "不是每一班都是一小时",
+          "text": "经停更多站或接到广州南的班次，图定时间明显超过一小时，不能把最快一班写成全部车次。"
+        },
+        {
+          "id": "rail-fast",
+          "subquestionId": "sq-timetable",
+          "stance": "support",
+          "source": "时刻表摘录",
+          "title": "存在约一小时的市区车次",
+          "text": "广深港高铁部分班次，香港西九龙到深圳福田的图定运行时间在一小时以内。"
+        },
+        {
+          "id": "rail-border",
+          "subquestionId": "sq-door",
+          "stance": "oppose",
+          "source": "口岸体验记录",
+          "title": "门到门含口岸和接驳",
+          "text": "安检、口岸排队和两端地铁接驳经常把一小时车程变成两小时门到门，不适合承诺为每日通勤。"
+        },
+        {
+          "id": "rail-walk",
+          "subquestionId": "sq-door",
+          "stance": "support",
+          "source": "口岸体验记录",
+          "title": "顺利时门到门可以压进通勤带",
+          "text": "福田口岸步行接驳且队列很短的早晨，有人能把出门到入座控制在七十五分钟左右。"
+        }
+      ],
+      "report": "# 「一小时生活圈」等于可以每天跨城通勤吗？\n\n下面只写有出处的判断。证据不足的子问题不会被补成事实。\n\n- 是否存在约一小时的市区到市区车次？：存在冲突证据。[rail-fast] [rail-dwell]\n- 把门到门算进去，还是否适合当作每日通勤承诺？：存在冲突证据。[rail-walk] [rail-border]",
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 1.0,
+        "baselineConflictRecall": 0.0
+      }
+    },
+    "baseline": {
+      "caseId": "rail",
+      "mode": "naive-first-passage",
+      "claims": [
+        {
+          "subquestionId": "sq-timetable",
+          "text": "是否存在约一小时的市区到市区车次？",
+          "status": "supported",
+          "citations": [
+            "rail-dwell"
+          ]
+        },
+        {
+          "subquestionId": "sq-door",
+          "text": "把门到门算进去，还是否适合当作每日通勤承诺？",
+          "status": "supported",
+          "citations": [
+            "rail-border"
+          ]
+        }
+      ],
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 0.0
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "housing",
+      "title": "本地无房，就还能按首套利率贷款吗？",
+      "blurb": "认房又认贷之后，本地房产登记和征信里的旧贷款不是同一套账。"
+    },
+    "citesplit": {
+      "caseId": "housing",
+      "title": "本地无房，就还能按首套利率贷款吗？",
+      "source": "offline-corpus",
+      "trace": [
+        {
+          "stage": "planner",
+          "detail": "2 个子问题"
+        },
+        {
+          "stage": "retriever",
+          "detail": "4 条摘录"
+        },
+        {
+          "stage": "verifier",
+          "detail": "支持 / 反对并列则标为冲突，禁止无引用事实句"
+        },
+        {
+          "stage": "synthesizer",
+          "detail": "2 组冲突对照"
+        }
+      ],
+      "claims": [
+        {
+          "subquestionId": "sq-first",
+          "text": "本地没有住房，是否仍然按首套认定？",
+          "status": "contested",
+          "citations": [
+            "house-local-first",
+            "house-national-second"
+          ]
+        },
+        {
+          "subquestionId": "sq-cleared",
+          "text": "外地贷款已经结清，套数是否清零？",
+          "status": "contested",
+          "citations": [
+            "house-cleared-reset",
+            "house-cleared-wait"
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "subquestionId": "sq-first",
+          "text": "本地没有住房，是否仍然按首套认定？",
+          "for": [
+            "house-local-first"
+          ],
+          "against": [
+            "house-national-second"
+          ]
+        },
+        {
+          "subquestionId": "sq-cleared",
+          "text": "外地贷款已经结清，套数是否清零？",
+          "for": [
+            "house-cleared-reset"
+          ],
+          "against": [
+            "house-cleared-wait"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "house-local-first",
+          "subquestionId": "sq-first",
+          "stance": "support",
+          "source": "地方商贷口径摘录",
+          "title": "本地无房可按首套评估",
+          "text": "家庭在本市不动产登记中无住房、且征信中无未结清房贷的，商业贷款可按首套利率评估。"
+        },
+        {
+          "id": "house-national-second",
+          "subquestionId": "sq-first",
+          "stance": "oppose",
+          "source": "认房认贷说明",
+          "title": "外地未结清贷款把本地无房打成二套",
+          "text": "认房又认贷之后，只要全国征信里还有未结清住房贷款，即使深圳名下没有房子，这笔新贷款也按二套利率，而不是首套。"
+        },
+        {
+          "id": "house-cleared-reset",
+          "subquestionId": "sq-cleared",
+          "stance": "support",
+          "source": "银行问答摘录",
+          "title": "结清后可以重新按首套送审",
+          "text": "外地住房贷款已在征信中显示结清、本地也无房的，下一笔可重新按首套资料送审。"
+        },
+        {
+          "id": "house-cleared-wait",
+          "subquestionId": "sq-cleared",
+          "stance": "oppose",
+          "source": "银行问答摘录",
+          "title": "结清不等于立刻清零",
+          "text": "部分城市对结清未满六个月的外地贷款仍暂按二套受理，结清记录本身不会在第二天自动变成首套资格。"
+        }
+      ],
+      "report": "# 本地无房，就还能按首套利率贷款吗？\n\n下面只写有出处的判断。证据不足的子问题不会被补成事实。\n\n- 本地没有住房，是否仍然按首套认定？：存在冲突证据。[house-local-first] [house-national-second]\n- 外地贷款已经结清，套数是否清零？：存在冲突证据。[house-cleared-reset] [house-cleared-wait]",
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 1.0,
+        "baselineConflictRecall": 0.0
+      }
+    },
+    "baseline": {
+      "caseId": "housing",
+      "mode": "naive-first-passage",
+      "claims": [
+        {
+          "subquestionId": "sq-first",
+          "text": "本地没有住房，是否仍然按首套认定？",
+          "status": "supported",
+          "citations": [
+            "house-local-first"
+          ]
+        },
+        {
+          "subquestionId": "sq-cleared",
+          "text": "外地贷款已经结清，套数是否清零？",
+          "status": "supported",
+          "citations": [
+            "house-cleared-reset"
+          ]
+        }
+      ],
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 0.0
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "school",
+      "title": "非深户小孩，积分够了就有学位吗？",
+      "blurb": "居住证和社保决定能不能申请，学区剩余学位决定有没有位置。"
+    },
+    "citesplit": {
+      "caseId": "school",
+      "title": "非深户小孩，积分够了就有学位吗？",
+      "source": "offline-corpus",
+      "trace": [
+        {
+          "stage": "planner",
+          "detail": "2 个子问题"
+        },
+        {
+          "stage": "retriever",
+          "detail": "4 条摘录"
+        },
+        {
+          "stage": "verifier",
+          "detail": "支持 / 反对并列则标为冲突，禁止无引用事实句"
+        },
+        {
+          "stage": "synthesizer",
+          "detail": "2 组冲突对照"
+        }
+      ],
+      "claims": [
+        {
+          "subquestionId": "sq-score",
+          "text": "居住证和社保连续缴纳，是否等于可以入学？",
+          "status": "contested",
+          "citations": [
+            "school-score-yes",
+            "school-score-no"
+          ]
+        },
+        {
+          "subquestionId": "sq-deed",
+          "text": "学区内有房，是否还比积分家庭优先？",
+          "status": "contested",
+          "citations": [
+            "school-deed-yes",
+            "school-deed-no"
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "subquestionId": "sq-score",
+          "text": "居住证和社保连续缴纳，是否等于可以入学？",
+          "for": [
+            "school-score-yes"
+          ],
+          "against": [
+            "school-score-no"
+          ]
+        },
+        {
+          "subquestionId": "sq-deed",
+          "text": "学区内有房，是否还比积分家庭优先？",
+          "for": [
+            "school-deed-yes"
+          ],
+          "against": [
+            "school-deed-no"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "school-score-no",
+          "subquestionId": "sq-score",
+          "stance": "oppose",
+          "source": "入学指引摘录",
+          "title": "积分够只是门槛，不是学位",
+          "text": "积分达标只说明具备申请资格。录取看该学区剩余学位和同年申请人排序，条件满了也可能没有位置。"
+        },
+        {
+          "id": "school-score-yes",
+          "subquestionId": "sq-score",
+          "stance": "support",
+          "source": "入学指引摘录",
+          "title": "连续缴纳满足积分申请",
+          "text": "非深户父母持有效居住证，且社保或居住登记连续满规定月数的，可以按积分入学办法提交申请。"
+        },
+        {
+          "id": "school-deed-no",
+          "subquestionId": "sq-deed",
+          "stance": "oppose",
+          "source": "学区说明",
+          "title": "住房不再自动优先于积分",
+          "text": "多个区已经写明住房不等于学位，学区内房产不再单列优先，和积分家庭放在同一剩余学位池里排序。"
+        },
+        {
+          "id": "school-deed-yes",
+          "subquestionId": "sq-deed",
+          "stance": "support",
+          "source": "学区说明",
+          "title": "学区房产仍单列一批",
+          "text": "个别学区仍把学区内实际居住的房产业主排在积分申请家庭之前，房产材料会单独占一档。"
+        }
+      ],
+      "report": "# 非深户小孩，积分够了就有学位吗？\n\n下面只写有出处的判断。证据不足的子问题不会被补成事实。\n\n- 居住证和社保连续缴纳，是否等于可以入学？：存在冲突证据。[school-score-yes] [school-score-no]\n- 学区内有房，是否还比积分家庭优先？：存在冲突证据。[school-deed-yes] [school-deed-no]",
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 1.0,
+        "baselineConflictRecall": 0.0
+      }
+    },
+    "baseline": {
+      "caseId": "school",
+      "mode": "naive-first-passage",
+      "claims": [
+        {
+          "subquestionId": "sq-score",
+          "text": "居住证和社保连续缴纳，是否等于可以入学？",
+          "status": "supported",
+          "citations": [
+            "school-score-no"
+          ]
+        },
+        {
+          "subquestionId": "sq-deed",
+          "text": "学区内有房，是否还比积分家庭优先？",
+          "status": "supported",
+          "citations": [
+            "school-deed-no"
+          ]
+        }
+      ],
+      "metrics": {
+        "claims": 2.0,
+        "citationCoverage": 1.0,
+        "unsupportedRate": 0.0,
+        "conflictRecall": 0.0
+      }
+    }
+  }
+];
+
+    const casesEl = document.querySelector("#cases");
+    const stage = document.querySelector("#stage");
+    const csMetrics = document.querySelector("#cs-metrics");
+    const baseMetrics = document.querySelector("#base-metrics");
+    const csClaims = document.querySelector("#cs-claims");
+    const baseClaims = document.querySelector("#base-claims");
+    const traceEl = document.querySelector("#trace");
+    const drawer = document.querySelector("#drawer");
+    const drawerKicker = document.querySelector("#drawer-kicker");
+    const drawerTitle = document.querySelector("#drawer-title");
+    const drawerText = document.querySelector("#drawer-text");
+
+    let current = null;
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function fixed(value) {
+      return Number(value).toFixed(2);
+    }
+
+    function evidenceMap(pack) {
+      return Object.fromEntries(pack.citesplit.evidence.map((row) => [row.id, row]));
+    }
+
+    function closeDrawer() {
+      drawer.hidden = true;
+      drawer.setAttribute("aria-hidden", "true");
+      drawerKicker.textContent = "";
+      drawerTitle.textContent = "";
+      drawerText.textContent = "";
+      document.querySelectorAll(".live").forEach((node) => node.classList.remove("live"));
+    }
+
+    function openDrawer(pack, id) {
+      const row = evidenceMap(pack)[id];
+      if (!row) return;
+      drawer.hidden = false;
+      drawer.setAttribute("aria-hidden", "false");
+      const side = row.stance === "support" ? "支持 support" : "反对 oppose";
+      drawerKicker.textContent = row.id + " · " + row.source + " · " + side;
+      drawerTitle.textContent = row.title;
+      drawerText.textContent = "";
+      drawerText.append(el("mark", "", row.text));
+      document.querySelectorAll(".live").forEach((node) => node.classList.remove("live"));
+      document.querySelectorAll('[data-cite="' + id + '"]').forEach((node) => node.classList.add("live"));
+    }
+
+    function metricList(node, rows) {
+      node.replaceChildren();
+      for (const [name, value] of rows) {
+        node.append(el("dt", "", name), el("dd", "", value));
+      }
+    }
+
+    function claimButton(pack, claim, dropped) {
+      const button = el("button", "claim");
+      button.type = "button";
+      button.dataset.cite = claim.citations[0];
+      const statusLabel = claim.status === "contested" ? "冲突 contested" : "记为支持 supported";
+      button.append(el("strong", "", claim.text));
+      button.append(el("div", "status", statusLabel + (dropped ? " · 反对摘录未进入基线" : "")));
+      const chips = el("div", "chips");
+      for (const id of claim.citations) {
+        const chip = el("button", "cite", "[" + id + "]");
+        chip.type = "button";
+        chip.dataset.cite = id;
+        chip.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openDrawer(pack, id);
+        });
+        chips.append(chip);
+      }
+      button.append(chips);
+      button.addEventListener("click", () => openDrawer(pack, claim.citations[0]));
+      return button;
+    }
+
+    function selectCase(id) {
+      closeDrawer();
+      current = CASES.find((row) => row.meta.id === id);
+      document.querySelectorAll("button.case").forEach((node) => {
+        node.classList.toggle("active", node.dataset.case === id);
+      });
+      stage.hidden = false;
+      const cites = current.citesplit.metrics;
+      const base = current.baseline.metrics;
+      metricList(csMetrics, [
+        ["冲突召回 Conflict recall", fixed(cites.conflictRecall)],
+        ["引用覆盖 Citation coverage", fixed(cites.citationCoverage)],
+        ["无证据占比 Unsupported rate", fixed(cites.unsupportedRate)],
+      ]);
+      metricList(baseMetrics, [
+        ["冲突召回 Conflict recall", fixed(base.conflictRecall)],
+        ["模式 mode", current.baseline.mode],
+        ["每条主张的引用数 Citations kept", "1"],
+      ]);
+      csClaims.replaceChildren();
+      baseClaims.replaceChildren();
+      for (const claim of current.citesplit.claims) csClaims.append(claimButton(current, claim, false));
+      for (const claim of current.baseline.claims) baseClaims.append(claimButton(current, claim, true));
+      traceEl.replaceChildren();
+      for (const step of current.citesplit.trace) {
+        traceEl.append(el("li", "", step.stage + " · " + step.detail));
+      }
+    }
+
+    function boot() {
+      for (const row of CASES) {
+        const cites = row.citesplit.metrics;
+        if (cites.conflictRecall !== 1 || cites.citationCoverage !== 1 || cites.unsupportedRate !== 0) {
+          throw new Error("CiteSplit frozen metrics drifted");
+        }
+        if (row.baseline.metrics.conflictRecall !== 0 || cites.baselineConflictRecall !== 0) {
+          throw new Error("Baseline conflict recall drifted");
+        }
+        const button = el("button", "case");
+        button.type = "button";
+        button.dataset.case = row.meta.id;
+        button.append(el("strong", "", row.meta.title), el("span", "", row.meta.blurb));
+        button.addEventListener("click", () => selectCase(row.meta.id));
+        casesEl.append(button);
+      }
+      document.querySelector("#drawer-close").addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeDrawer();
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>
