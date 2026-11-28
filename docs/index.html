@@ -26,7 +26,7 @@
     .kicker { letter-spacing: 0.08em; font: 12px/1.4 ui-sans-serif, sans-serif; color: #5c564c; }
     h1 { font-size: 2.4rem; margin: 0.2rem 0 0.4rem; }
     .lede { max-width: 44rem; margin-top: 0; }
-    nav.materials { display: flex; gap: 0.5rem; margin: 0.7rem 0 0.2rem; }
+    nav.materials { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.7rem 0 0.2rem; }
     nav.materials a, nav.materials button {
       font: 13px/1 ui-sans-serif, sans-serif; color: #1c1915; background: white;
       border: 1px solid #d9d0c1; padding: 0.45rem 0.7rem; text-decoration: none; cursor: pointer;
@@ -138,7 +138,8 @@
     <p class="lede">一个问题拆成两个子问题。支持摘录和反对摘录并排。点编号打开出处抽屉。没有出处的句子不会写成事实。这页不请求服务器，数字来自本地 run_case。</p>
     <nav class="materials" aria-label="计划书和演示">
       <a href="./zhihu-s3-pitch-deck.pdf">产品说明 PDF</a>
-      <button type="button" id="play-demo">播放 60 秒演示</button>
+      <a href="./demo-sandbox.html">五案冲突沙盘</a>
+      <button type="button" id="play-demo">播放演示（57.97 秒）</button>
     </nav>
     <video id="demo-player" hidden controls preload="none" src="./zhihu-s3-demo-60s-1080p.mp4"></video>
     <figure>
@@ -834,6 +835,11 @@
     }
 
     function show(result) {
+      drawer.hidden = true;
+      document.querySelector("#drawer-kicker").textContent = "";
+      document.querySelector("#drawer-title").textContent = "";
+      document.querySelector("#drawer-text").textContent = "";
+      document.querySelectorAll(".card, .side").forEach((node) => node.classList.remove("live"));
       evidenceById = Object.fromEntries(result.evidence.map((row) => [row.id, row]));
       traceEl.replaceChildren();
       for (const step of result.trace) traceEl.append(el("li", "", step.stage + " · " + step.detail));
@@ -876,7 +882,6 @@
       button.addEventListener("click", () => {
         buttons.forEach((node) => node.classList.remove("active"));
         button.classList.add("active");
-        drawer.hidden = true;
         show(item);
       });
       buttons.push(button);

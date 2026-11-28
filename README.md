@@ -10,8 +10,11 @@ GitHub Pages（`docs/`）：https://alphonshhhomenicmtu.github.io/citesplit-zhih
 
 ## 跑起来
 
+克隆后在仓库根目录执行。根目录里就有 `app.py`，不要再进入 `domestic/`。
+
 ```bash
-cd domestic/zhihu-hackathon-s3-2026
+git clone https://github.com/alphonshhhomenicmtu/citesplit-zhihu-hackathon-s3.git
+cd citesplit-zhihu-hackathon-s3
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python app.py
@@ -26,8 +29,9 @@ python app.py
 | 文件 | 用途 |
 | --- | --- |
 | `docs/index.html` | 静态五题，已挂在 https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/ 。不调用 `/api`。 |
+| `docs/demo-sandbox.html` | 五案交互沙盘，CiteSplit 与第一段基线并排。Pages：https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/demo-sandbox.html 。不调用 `/api`。 |
 | `docs/zhihu-s3-pitch-deck.pdf` | 6 页 16:9 产品说明与路演。必交计划书。 |
-| `docs/zhihu-s3-demo-60s-1080p.mp4` | 60 秒 1080p 演示。选交视频。 |
+| `docs/zhihu-s3-demo-60s-1080p.mp4` | 1080p 演示，片长 57.97 秒（ffprobe 57.966667 秒）。文件名里的 `60s` 是旧标签，不是片长。选交视频。 |
 | `docs/architecture.svg` | 流水线图，已嵌进计划书第 4 页。 |
 
 页眉写明这是离线冻结语料预演，12 月 5 日才换知乎搜索。仓库里不要放 `.env`、密钥或证书。`.gitignore` 已排除 `__pycache__`、`.pytest_cache`、`.env`、`.env.*`、`*.key`、`*.pem`、`.DS_Store`。
