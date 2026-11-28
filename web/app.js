@@ -92,6 +92,11 @@ function showReport(report) {
 
 function show(result) {
   stage.hidden = false;
+  drawer.hidden = true;
+  drawerKicker.textContent = "";
+  drawerTitle.textContent = "";
+  drawerText.textContent = "";
+  document.querySelectorAll(".card, .side").forEach((node) => node.classList.remove("live"));
   evidenceById = Object.fromEntries(result.evidence.map((row) => [row.id, row]));
   traceEl.replaceChildren();
   for (const step of result.trace) traceEl.append(el("li", "", `${step.stage} · ${step.detail}`));
