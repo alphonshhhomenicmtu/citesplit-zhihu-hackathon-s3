@@ -10,9 +10,9 @@
 
 | 资源 | 地址 | 状态 |
 | --- | --- | --- |
-| 五题对照首页 | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/ | 推送后重测 |
-| 架构与走查 | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/walkthrough.html | 推送后重测 |
-| 计划书 PDF | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/zhihu-s3-pitch-deck.pdf | 推送后重测 |
+| 五题对照首页 | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/ | HTTP 200（12-01 推送 810d09d 后实测） |
+| 架构与走查 | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/walkthrough.html | HTTP 200（12-01 推送 810d09d 后实测） |
+| 计划书 PDF | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/zhihu-s3-pitch-deck.pdf | HTTP 200（12-01 推送 810d09d 后实测） |
 | 演示视频 | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/zhihu-s3-demo-60s-1080p.mp4 | HTTP 200，`video/mp4`，片长 57.97 秒 |
 
 首页打开就是对照台和「只取第一段」基线并排，第一题已选中，指标在首屏。旧链接 `demo-sandbox.html` 自动跳回首页。这些都是**离线冻结语料**，页眉写「赛前离线验证版」，不调用知乎检索。
