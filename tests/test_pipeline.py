@@ -82,7 +82,8 @@ class PipelineTests(unittest.TestCase):
 
         live_out = run_case("rag", retriever=fake_live)
         self.assertEqual(live_out["source"], "zhihu-cli")
-        self.assertEqual(live_out["metrics"]["conflictRecall"], 1.0)
+        self.assertIsNone(live_out["metrics"]["conflictRecall"])
+        self.assertEqual(live_out["metrics"]["observedConflictRate"], 1.0)
         self.assertEqual(live_out["metrics"]["citationCoverage"], 1.0)
 
         def failing_live(_query: str):

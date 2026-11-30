@@ -11,6 +11,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 
 cp "$DOCS/index.html" "$OUT/index.html"
+cp "$DOCS/walkthrough.html" "$OUT/walkthrough.html"
 cp "$DOCS/zhihu-s3-pitch-deck.pdf" "$OUT/zhihu-s3-pitch-deck.pdf"
 cp "$DOCS/zhihu-s3-demo-60s-1080p.mp4" "$OUT/zhihu-s3-demo-60s-1080p.mp4"
 
@@ -42,6 +43,7 @@ from pathlib import Path
 out = Path(sys.argv[1])
 need = [
     "index.html",
+    "walkthrough.html",
     "zhihu-s3-pitch-deck.pdf",
     "zhihu-s3-demo-60s-1080p.mp4",
     "ms_deploy.json",

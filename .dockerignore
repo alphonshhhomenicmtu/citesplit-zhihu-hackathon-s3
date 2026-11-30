@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+*.key
+*.pem
+__pycache__
+.pytest_cache
+tests
+docs/*
+!docs/architecture.svg
+dist-static
+aistudio_*
+*.md
+_prompt_*

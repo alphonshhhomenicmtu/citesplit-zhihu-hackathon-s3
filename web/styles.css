@@ -139,3 +139,9 @@ pre {
 #metrics div { background: white; border: 1px solid var(--line); padding: 0.5rem 0.7rem; }
 #metrics dt { font: 12px/1.3 ui-sans-serif, sans-serif; }
 #metrics dd { margin: 0.15rem 0 0; font-size: 1.3rem; }
+
+.run-status { margin: 0 auto 1rem; max-width: 72rem; padding: 0 1rem; }
+.run-status p { margin: 0.5rem 0; }
+.card.unclassified { border-left: 4px solid #637085; }
+.card .cite { margin-right: 0.4rem; }
+#drawer-basis { font-size: 0.85rem; color: #5b5b5b; border-left: 3px solid var(--line); padding-left: 0.6rem; }

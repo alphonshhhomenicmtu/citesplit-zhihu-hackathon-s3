@@ -43,7 +43,7 @@
     <h1>对照台</h1>
     <p>把一个问题拆成可核对的子问题，支持摘录和反对摘录并排。没有出处的句子不写成事实。</p>
     <p>主奖池 ¥120,000。一等奖 ¥30,000，不分赛道。报名截止 2026-12-04 23:59。开发与提交 12-05 10:00 至 12-07 10:00。决赛 12-19，5 分钟 Demo 加 3 分钟问答。</p>
-    <p>这份文件是赛前产品说明。本地原型可跑。公网 Demo 还没有部署，也还没有报名。</p>
+    <p>这份文件是赛前产品说明。12 月 4 日前的公网页面是离线冻结语料版，不调用知乎检索；12 月 5 日起，接知乎搜索的在线 Demo 单独部署。</p>
     <div class="foot"><span>对照台 CiteSplit</span><span>1 / 6</span></div>
   </section>
 
@@ -94,7 +94,7 @@
   <g font-family="ui-sans-serif, sans-serif" font-size="14" fill="#1c1915">
     <rect x="40" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
     <text x="115" y="150" text-anchor="middle" font-weight="700">浏览器</text>
-    <text x="115" y="172" text-anchor="middle" fill="#5c564c">三键选题 · 抽屉</text>
+    <text x="115" y="172" text-anchor="middle" fill="#5c564c">五题 · 出处抽屉</text>
 
     <rect x="250" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
     <text x="325" y="150" text-anchor="middle" font-weight="700">Planner</text>
@@ -163,14 +163,17 @@
       <div>
         <ul>
           <li>12-05 10:00 进开幕式，领 Token，不把密钥写进仓库。</li>
-          <li>把 Retriever 从标签交换成知乎搜索和全网搜索。Verifier 仍要求同一子问题有支持又有反对才标冲突。</li>
-          <li>部署免登录公网 Demo，三个按钮改成五题，点编号打开抽屉。</li>
-          <li>交体验链接和本计划书。时间够再交仓库和 5 分钟录屏。</li>
+          <li>只改 zhihu_s3/retriever.py 的回包解析，把检索接到 zhihu-cli。拆题、核验、合成的代码不动。</li>
+          <li>知乎原始摘录不带立场。核验层按规则判定支持或反对，每条都附原文依据句，页面标「规则判定」；判不出的不当证据，只能写「不下结论」。</li>
+          <li>用 Docker 把 FastAPI 服务部署到国内可访问的云主机，Token 只放服务端环境变量，每个 IP 每分钟限 20 次。GitHub Pages 保留为离线版。</li>
+          <li>交在线 Demo 链接和本计划书，仓库和 57.97 秒演示视频作为选交。</li>
         </ul>
       </div>
       <div class="card">
         <strong>现在的状态</strong>
-        <span>离线原型。语料是写死的 20 条摘录，不是知乎实时结果。本地 8791 端口可点。没有公网地址，没有报名回执，没有决赛资格。万元级奖金还没有发生。</span>
+        <span>赛前离线验证版。语料是写死的 20 条摘录，不是知乎实时结果。GitHub Pages 上的五题对照页免登录可点。在线检索版 12 月 5 日拿到 Token 后上线。</span>
+        <strong style="margin-top:0.14in">开源组件引用</strong>
+        <span>FastAPI（MIT）、Starlette（BSD-3）、Uvicorn（BSD-3）、pytest（MIT）、Node.js 内置测试运行器。知乎检索走官方 zhihu-cli。拆题、检索适配、立场核验与合成为本队自写。</span>
       </div>
     </div>
     <div class="foot"><span>对照台 · 赛道一 AI × 知识与探索</span><span>6 / 6</span></div>
