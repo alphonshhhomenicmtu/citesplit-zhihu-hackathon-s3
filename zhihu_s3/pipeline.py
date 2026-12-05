@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit, urlunsplit
 
 from zhihu_s3.corpus import CASES, PASSAGES, case_by_id, passages_for
-from zhihu_s3.retriever import MAX_RESULTS, RetrievalError, search
+from zhihu_s3.retriever import MAX_RESULTS, RetrievalError, resolve_timeout_s, search
 from zhihu_s3.stance import classify as classify_stance
 
 TRACE = ("planner", "retriever", "verifier", "synthesizer")
@@ -149,7 +149,9 @@ def _retrieve(case: dict, retriever: Callable[[str], Any] | None = None) -> tupl
     if retriever is None and mode != "zhihu-cli":
         return _retrieve_offline(case), "offline-corpus"
 
-    deadline = time.monotonic() + 7.0
+    per_query = resolve_timeout_s(3.0)
+    total_budget = 7.0 if per_query == 3.0 else min(max(per_query * max(len(case["subquestions"]), 1) + 0.5, per_query), 20.0)
+    deadline = time.monotonic() + total_budget
     rows, successes = [], 0
     cooldown = False
     for sub in case["subquestions"]:
@@ -163,7 +165,7 @@ def _retrieve(case: dict, retriever: Callable[[str], Any] | None = None) -> tupl
             # Raw CLI snippets never get their self-declared label trusted;
             # their stance is inferred from the text (zhihu_s3/stance.py).
             raw = retriever(sub["text"]) if retriever is not None else _run_zhihu_cli_query(
-                sub["text"], min(3.0, remaining))
+                sub["text"], min(per_query, remaining))
             hits = _normalize(raw, sub, annotated=retriever is not None)
             if not hits:
                 raise RetrievalError("no-results")

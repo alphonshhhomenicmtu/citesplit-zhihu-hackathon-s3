@@ -9,6 +9,8 @@ venv/
 .env
 .env.*
 !.env.example
+.zhihu_token
+*.token
 
 *.key
 *.pem
