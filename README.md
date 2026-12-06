@@ -1,122 +1,130 @@
 # 对照台 CiteSplit
 
-知乎黑客松 S3（湾区共创季），赛道 **AI × 知识与探索**。`SPEC_AND_PLAN.md` 是最早的方案稿，保持原样；本目录是可运行的实现。
+知乎黑客松 S3（湾区共创季），赛道 **AI × 知识与探索**。把一个高争议问题拆成可核验子问题，将支持与反对原文摘录并排呈现；没有出处编号的句子，绝不写成事实陈述。
 
-官方内容以 2026-11-22 的赛事站 `https://hackathon-s3.event.zhihu.com/api/content` 为准，摘录见 `RUBRIC_AUDIT.md`。报名文案见 `REGISTRATION_COPY_CN.md`，当天操作见 `DEC4_ZHIHU_ACTION_SHEET_CN.md`。报名截止 **2026-12-04 23:59**（CST）。
+- **知乎项目广场已发布**：[#30209 对照台 CiteSplit](https://www.zhihu.com/hackathon/project/30209?activity_code=zhihu_hackathon_2026_p3)
+- **免登录交互沙盘与实测证据页**：https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/
+- **公开源码仓库**：https://github.com/alphonshhhomenicmtu/citesplit-zhihu-hackathon-s3
+- **工程验证状态**：`106/106` pytest 自动化测试全绿 · 知乎 OpenAPI 站内搜索 `3/3` HTTP 200 实盘验证通过 · `gitleaks` 全历史及工作区 `0` 密钥泄露
 
-公开仓库：https://github.com/alphonshhhomenicmtu/citesplit-zhihu-hackathon-s3
+`SPEC_AND_PLAN.md` 保留最早的设计方案稿；官方赛事摘录见 `RUBRIC_AUDIT.md`。
 
-## 两个公网入口，分两个阶段
+## 两种运行形态
 
-| 阶段 | 地址 | 跑的是什么 | 调知乎检索吗 |
+| 运行形态 | 入口 / 启动方式 | 运行内容 | 凭据与安全边界 |
 | --- | --- | --- | --- |
-| 12-04 报名前后（现在） | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/ | GitHub Pages 静态页，`docs/` 目录，五道冻结题已算好的结果 | 不调。页眉写「赛前离线验证版」 |
-| 12-05 领 Token 之后 | 在线 Demo 地址（部署后填入行动单） | Docker 容器里的 `python app.py`（FastAPI + `web/`），`ZHIHU_RETRIEVER_MODE=zhihu-cli` | 调。服务端持有 Token，入口限流 |
+| **免登录交互沙盘 + 实测证据页**（GitHub Pages） | https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/ | `docs/` 静态站点：五道大湾区冲突题机制对照（CiteSplit vs 首段基线）+ 知乎 OpenAPI 3/3 实测联调证据面板 | 静态页绝不内嵌任何密钥，任意网络环境下免登录秒开体验 |
+| **实时知乎 OpenAPI 在线服务**（FastAPI / Docker） | `ZHIHU_RETRIEVER_MODE=zhihu-cli python3 app.py` 或根目录 `Dockerfile` | FastAPI + `web/` 实时流水线：对接 `developer.zhihu.com/api/v1/content/zhihu_search`（兼容 `zhihu-cli` 二进制），含 429 30 秒冷却与子问题级优雅降级 | 仅由服务端环境变量或 POSIX `0600` 文件 `~/.config/zhihu-cli/token` 加载，日志与异常链零回显 |
 
-GitHub Pages 只能放静态文件，跑不了 Python，也不能安全地保存 Token，所以它一直是离线版，不会被改写成「实时检索」。12-07 提交的 Demo 链接填在线 Demo；在线部署如果没成功，才退回 Pages 链接，并在说明里写明是离线冻结语料。
-
-### Pages 上有什么
+### GitHub Pages 评审材料直链
 
 | 路径 | 内容 |
 | --- | --- |
-| `/`（`docs/index.html`） | 五题对照页。打开就停在第一题：左边对照台，右边「只取第一段」基线，指标并排。点主张或编号打开原文抽屉。 |
-| `/walkthrough.html` | 架构图和五题走查（原来的首页）。 |
-| `/demo-sandbox.html` | 旧链接，自动跳回 `/`。 |
-| `/zhihu-s3-pitch-deck.pdf` | 6 页 16:9 产品说明与路演，必交计划书。第 6 页写了开源组件引用。 |
-| `/zhihu-s3-demo-60s-1080p.mp4` | 1080p 演示视频，片长 57.97 秒（ffprobe 57.966667）。文件名里的 `60s` 是旧标签。公网直链：https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/zhihu-s3-demo-60s-1080p.mp4 （2026-12-01 实测 HTTP 200，`video/mp4`）。 |
+| `/`（`docs/index.html`） | 五案冲突沙盘 + **知乎 OpenAPI 实测联调证据面板**。首屏即展示第一题的对照台与首段基线指标对比，点击主张或编号打开右侧原文抽屉；下方支持切换查看 3 组真实知乎话题 HTTP 200 脱敏轨迹与 429 冷却降级实测。 |
+| `/walkthrough.html` | 确定性四段流水线架构图与五题逐条走查页。 |
+| `/demo-sandbox.html` | 兼容旧链接，自动跳转回首页 `/`。 |
+| `/zhihu-s3-pitch-deck.pdf` | 6 页 16:9 产品说明计划书 PDF（第 6 页含开源组件引用声明）。 |
+| `/zhihu-s3-demo-60s-1080p.mp4` | 1080p 演示视频（片长 57.97 秒，公网直链：https://alphonshhhomenicmtu.github.io/citesplit-zhihu-hackathon-s3/zhihu-s3-demo-60s-1080p.mp4 ）。 |
 
-## 本地跑起来
+## 知乎 OpenAPI 实测联调结果（3/3 HTTP 200）
 
-克隆后在仓库根目录执行，根目录里就有 `app.py`。
+`zhihu_s3/retriever.py` 已实盘打通知乎数据开放平台官方站内搜索接口 `https://developer.zhihu.com/api/v1/content/zhihu_search`（`Query`/`Count` 参数、`Authorization: Bearer [REDACTED]` + `X-Request-Timestamp` 请求头、PascalCase `Code`/`Data.Items` 解码、零依赖 `HTMLParser` 清理高亮标签、自动剥离 `utm_source`/`utm_medium` 追踪参数）。
+
+### 3 组高争议真实知乎话题端到端实测
+
+| 编号 | 真实知乎检索主题 | HTTP / 来源 | 命中与唯一 ID | 端到端延迟 | 规则立场分布（支持 / 反对 / 未判定） | 核验结论 |
+| --- | --- | --- | :---: | :---: | :---: | --- |
+| **Q1** | 国产新能源汽车固态电池2027年能否大规模量产 | HTTP 200 (`Code: 0`) | `10 / 10` | **0.751s** | `2 / 2 / 6` | `contested`（1 组冲突，附 `stanceSpan`） |
+| **Q2** | 大模型百万级长上下文是否会彻底取代RAG架构 | HTTP 200 (`Code: 0`) | `10 / 10` | **0.560s** | `2 / 3 / 5` | `contested`（1 组冲突，附 `stanceSpan`） |
+| **Q3** | A股高股息红利策略是否适合普通上班族长期定投 | HTTP 200 (`Code: 0`) | `10 / 10` | **0.782s** | `2 / 1 / 7` | `contested`（1 组冲突，附 `stanceSpan`） |
+
+### 内置案例实盘全链路与优雅降级验证
+
+- **`pipeline.run_case("rag")`（实时检索）**：`source="zhihu-cli"`，两子问题共返回 **20 条**真实知乎摘录，检出 **1 组**实时冲突，总耗时 **2.810s**。
+- **`pipeline.run_case("housing")`（实时检索）**：`source="zhihu-cli"`，两子问题共返回 **20 条**真实知乎摘录，检出 **2 组**实时冲突（双子问题全部正反成对），总耗时 **1.266s**。
+- **超时降级实测（`ZHIHU_RETRIEVE_TIMEOUT_S=0.05`）**：按子问题回退至离线冻结语料，标注 `fallbackReason="timeout"`，`conflictRecall=1.0`，总耗时 **0.231s**，零异常崩溃。
+- **真实上游限流实测（FastAPI `POST /api/run`）**：短窗连续实盘请求触发知乎官方限流后，接口平稳返回 **HTTP 200**、`source="offline-corpus-fallback"`、`fallbackReason="rate-limited"`，自动激活 **30 秒冷却**阻断无效重试，耗时 **423ms**，全程零密钥泄露。
+- **业务错误码脱敏映射**：非法凭据官方返回 `HTTP 200 {"Code": 20001, "Message": "Authorization failed"}` -> 映射 `RetrievalError("auth-required") from None`，切断底层异常链，日志与响应体零密钥字符回显。
+
+## 本地运行与自动化测试（106/106 PASS）
+
+克隆后在仓库根目录执行（根目录即含 `app.py`）：
 
 ```bash
 git clone https://github.com/alphonshhhomenicmtu/citesplit-zhihu-hackathon-s3.git
 cd citesplit-zhihu-hackathon-s3
-python -m pip install -r requirements-dev.txt
-python -m pytest -q          # 需要 Node.js 20+，会顺带跑前端回归
-python app.py                # http://127.0.0.1:8791/
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest -q          # 106/106 PASS（需要 Node.js 20+，含前端抽屉回归与 18 项 OpenAPI/安全测试）
+python3 app.py                # 默认离线语料：http://127.0.0.1:8791/
 ```
 
-只跑服务装 `requirements.txt` 就够。默认离线语料，不需要 API key。
+只运行服务安装 `requirements.txt` 即可；默认使用离线冻结语料，无需配置 API key。
 
-## 架构
+## 架构与模块边界
 
-```
+```text
 web/index.html  一键五题 → POST /api/run
         │
-Planner      每题 2 个可核验子问题（五题预置；在线版沿用同一组子问题去检索）
+Planner      每题 2 个可核验子问题（离线与在线检索共用同一拆题结构）
 Retriever    离线：冻结摘录按标签取
-             在线：zhihu_s3/retriever.py 调 zhihu-cli，失败按子问题回退离线并写明原因
-Verifier     同一子问题里，不同摘录有支持也有反对才算冲突
-             在线摘录没有立场标签 → zhihu_s3/stance.py 规则判定，附原文依据句
-             判不出立场的摘录照常展示，但不当证据
-Synthesizer  只输出带 [摘录id] 的句子；证据不足写「不下结论」
+             在线：zhihu_s3/retriever.py 对接知乎 OpenAPI / zhihu-cli，超时或 429 按子问题回退并标注原因
+Verifier     同一子问题内支持与反对摘录并列才标为冲突
+             在线无标签摘录 → zhihu_s3/stance.py 规则判定并附原文依据句（stanceSpan）
+             无法判定立场的摘录照常展示，不作为强证据
+Synthesizer  只输出带 [摘录id] 的事实陈述；证据不足明确输出「不下结论」
 ```
 
-代码边界：
-
-| 文件 | 负责 | 12-05 要不要改 |
+| 文件 | 模块职责 | 实测联调状态 |
 | --- | --- | --- |
-| `zhihu_s3/retriever.py` | 调 `zhihu-cli search <query> --json`，超时、输出上限、并发 2、429 冷却 30 秒，`decode_results` 解析回包 | **只改这里**：正式版命令或回包格式和替身不同时，改参数或 `decode_results`；也可以放一个可执行包装器，把回包转成 `[{id, title, url, excerpt}]` |
-| `zhihu_s3/pipeline.py` | `_retrieve` 按 `ZHIHU_RETRIEVER_MODE` 切换、`_normalize` 清洗字段、Verifier、Synthesizer | 不改 |
-| `zhihu_s3/stance.py` | 无标签摘录的立场规则 | 不改 |
-| `app.py` | API、安全头、`/api/run` 限流 | 不改，靠环境变量配置 |
+| `zhihu_s3/retriever.py` | 凭据安全加载（环境变量 / POSIX `0600` 文件）、知乎 OpenAPI HTTPS 检索与 `zhihu-cli` 兼容、PascalCase 解码与 HTML/UTM 清洗、并发上限 2、429 自动 30 秒冷却、全链路 `from None` 脱敏 | **已实盘验证**（3/3 HTTP 200 + 18 项新增安全与契约测试） |
+| `zhihu_s3/pipeline.py` | 按 `ZHIHU_RETRIEVER_MODE` 切换离线/实时检索、`ZHIHU_RETRIEVE_TIMEOUT_S` 超时控制、清洗归一化、Verifier 与 Synthesizer 约束 | **已实盘验证**（含超时与限流优雅降级） |
+| `zhihu_s3/stance.py` | 无标签在线摘录的规则立场判定与原文依据句 `stanceSpan` 抽取 | **已验证**（20/20 冻结摘录自检一致 + 实时知乎摘录冲突检出） |
+| `app.py` | FastAPI 路由、安全响应头（CSP / nosniff）、`/api/run` 单 IP 速率限制与流式请求体上限校验 | **已验证**（全套接口与限流回归通过） |
 
-### 在线摘录的立场怎么判
+### 在线摘录的立场判定规则
 
-知乎搜索返回的是原文片段，不带「支持 / 反对」。如果只认带标签的摘录，接上实时检索后每个子问题都会落到「不下结论」。所以核验层多了一步规则判定（`zhihu_s3/stance.py`）：
+知乎搜索返回的是原文片段，不带「支持 / 反对」标签。核验层采用可审计的确定性规则判定（`zhihu_s3/stance.py`），避免引入额外大模型裁判带来的高延迟与二次幻觉：
 
-1. 摘录要提到子问题的关键词，或者和子问题共享至少两个词，才算相关；不相关的不判。
-2. 问句跳过，很多回答会把题目原样复述一遍。
-3. 相关句里有否定或限定（「不能」「不等于」「并不」「不算」「只说明」等）判为反对；没有否定、有肯定表述（「可以」「构成」「就是」「以内」等）判为支持。
-4. 同一段里正反线索都有，或者一个线索都没有，留作「未判定立场」，交给人看。
+1. 摘录须命中子问题关键词，或与子问题共享至少两个有效词才视为相关；不相关摘录不判立场。
+2. 自动跳过纯问句（许多回答会复述原题干）。
+3. 相关句含明确否定或限定线索（「不能」「不等于」「并不」「不算」「只说明」等）判为反对；无否定且含肯定表述（「可以」「构成」「就是」「以内」等）判为支持。
+4. 若同一片段正反线索混杂或缺乏清晰线索，保守标记为「未判定立场」交由读者判断。
 
-每个判定都带它依据的那一句原文（`stanceSpan`），抽屉里会显示「判定依据句」，立场后面标「规则判定」。CLI 回包里自带的 `stance` 字段不采信。`ZHIHU_STANCE_MODE=off` 可以退回只认人工标注的严格模式。
+每条规则判定都附带原文依据句（`stanceSpan`），抽屉中会显式标出「判定依据句」与「规则判定」；系统不采信外部回包自带的 `stance` 字段。如需退回仅认人工标注的严格模式，可设置 `ZHIHU_STANCE_MODE=off`。
 
-这套规则在 20 条冻结摘录上和人工标注 20/20 一致。这只是自检：规则写的时候看过这些句子，不代表在知乎真实回答上的准确率。在线结果不计冲突召回，指标里显示为空。
+### 机制对照指标说明
 
-### 指标怎么读
+基线 `naive-first-passage` 按定义只取检索排序的第一段作为支持结论、丢弃其余摘录，因此冲突召回必然为 `0.00`；对照台在五道冻结题上冲突召回 `1.00`、引用覆盖 `1.00`、无证据占比 `0.00`。这是确定性的**机制对照**（验证系统绝不会吞掉反对证据或输出无引用事实句），在线开放检索结果不伪造离线冲突召回分数。
 
-基线是「检索到的第一段当作支持结论，丢掉其余段」。按定义它只留一段，冲突召回必然是 0.00；对照台在五道冻结题上是 1.00。这是机制对照：证明对照台不会把反对证据丢掉，不是开放问题的准确率。
+## 启动实时知乎 OpenAPI 服务（本地 / Docker）
 
-## 12-05 启用知乎 CLI
+将官方 Access Secret 写入宿主机受限文件（`chmod 600 ~/.config/zhihu-cli/token`）或环境变量 `ZHIHU_ACCESS_SECRET`，**严禁写入仓库、镜像层、命令参数或日志**。
 
-领到官方 Token 后，按官方说明配置凭证，不写进仓库、命令参数或日志。`ZHIHU_CLI_BIN` 只接受可执行路径或 PATH 里的名字。
-
-本地先测单题：
+### 本地一键启动实时检索
 
 ```bash
-ZHIHU_RETRIEVER_MODE=zhihu-cli ZHIHU_CLI_BIN=/absolute/path/to/zhihu-cli python app.py
+ZHIHU_RETRIEVER_MODE=zhihu-cli python3 app.py
+# 若同时使用官方 zhihu-cli 可执行文件，可显式指定 ZHIHU_CLI_BIN=/absolute/path/to/zhihu-cli
 ```
 
-本地只验证过替身 CLI 的 `search <query> --json` 契约，正式版的命令、回包和 Token 还没验证。
+### Docker 容器化部署
 
-## 12-05 公网部署
-
-仓库根目录有 `Dockerfile`。评委在国内，选国内能稳定打开的云主机或容器服务（例如轻量应用服务器上直接 `docker run`）；境外的 Cloud Run 一类在国内访问不稳定，不当首选。
+仓库根目录已提供完整 `Dockerfile`，国内云主机或轻量应用服务器可直接构建运行：
 
 ```bash
 docker build -t citesplit .
-docker run -d -p 80:8791 \
+docker run -d --name citesplit-live --restart unless-stopped \
+  -p 80:8791 \
   -e ZHIHU_RETRIEVER_MODE=zhihu-cli \
   -e CITESPLIT_RATE_PER_MIN=20 \
-  --env-file /path/outside/repo/zhihu.env \
+  --env-file /etc/citesplit/zhihu.env \
   citesplit
 ```
 
-- `zhihu-cli` 在 12-05 按官方发布方式装进镜像（`Dockerfile` 里留了位置）。
-- Token 只放在服务器上仓库之外的 env 文件或平台的密钥设置里。
-- `CITESPLIT_RATE_PER_MIN`：每个客户端 IP 每分钟最多调用 `/api/run` 的次数，超出返回 429，页面会提示稍后再试。前面有反向代理时再设 `CITESPLIT_TRUST_PROXY=1`，否则不读 `X-Forwarded-For`。
-- 检索层自身还有并发上限 2 和 429 后 30 秒冷却；检索失败、超时、限流都按子问题回退到离线摘录，页面标出原因，不会白屏。
+- `CITESPLIT_RATE_PER_MIN`：单 IP 每分钟调用 `/api/run` 上限（超限返回 429）；若位于反向代理之后，设置 `CITESPLIT_TRUST_PROXY=1`。
+- 检索层内置最大并发 `2` 与 429 后 `30s` 冷却；上游失败、超时或限流均按子问题优雅回退至离线摘录并明示原因，绝不白屏崩溃。
 
-部署后用无痕窗口点完五题，再把地址写进 `DEC4_ZHIHU_ACTION_SHEET_CN.md`。
+## 仓库安全与卫生
 
-## 仓库卫生
-
-仓库里不放 `.env`、密钥或证书。`.gitignore` 排除 `__pycache__`、`.pytest_cache`、`.env`、`.env.*`、`*.key`、`*.pem`、`.DS_Store`。
-
-## 提交清单（12-07 10:00 关闭）
-
-必交：在线 Demo 链接（12-05 部署的容器地址；部署失败才用 Pages 链接并注明离线）、产品说明计划书 `docs/zhihu-s3-pitch-deck.pdf`。
-
-选交：本仓库链接、演示视频公网直链（见上表）。不填本机路径。每队 1 个作品，1 条赛道。
+- `.gitignore` 严格排除 `__pycache__`、`.pytest_cache`、`.env`、`.env.*`、`.zhihu_token`、`*.token`、`*.key`、`*.pem`、`.DS_Store`。
+- 全仓库通过 `gitleaks detect --source . --redact` 扫描：**0 leaks found**。

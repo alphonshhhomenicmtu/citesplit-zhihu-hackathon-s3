@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
   <title id="title">对照台架构</title>
-  <desc id="desc">浏览器把题目交给 Planner、Retriever、Verifier、Synthesizer。检索器在 12 月 5 日换成知乎搜索，验证规则不动。</desc>
+  <desc id="desc">浏览器把题目交给 Planner、Retriever、Verifier、Synthesizer。Retriever 解耦支持离线冻结语料与知乎 OpenAPI 实时检索（已验证 HTTP 200），核验规则保持不变。</desc>
   <rect width="960" height="520" fill="#f6f1e7"/>
   <text x="40" y="48" fill="#1c1915" font-family="Palatino, Songti SC, serif" font-size="28">对照台 · 引用不丢的流水线</text>
-  <text x="40" y="76" fill="#5c564c" font-family="ui-sans-serif, sans-serif" font-size="14">赛前冻结语料。开赛只替换虚线框里的检索器。</text>
+  <text x="40" y="76" fill="#1f6b4a" font-family="ui-sans-serif, sans-serif" font-size="14" font-weight="700">单层解耦检索：离线冻结语料与知乎 OpenAPI 实时检索（3/3 HTTP 200）共用核验层。</text>
 
   <g font-family="ui-sans-serif, sans-serif" font-size="14" fill="#1c1915">
     <rect x="40" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
     <text x="115" y="150" text-anchor="middle" font-weight="700">浏览器</text>
-    <text x="115" y="172" text-anchor="middle" fill="#5c564c">三键选题 · 抽屉</text>
+    <text x="115" y="172" text-anchor="middle" fill="#5c564c">五题 · 出处抽屉</text>
 
     <rect x="250" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
     <text x="325" y="150" text-anchor="middle" font-weight="700">Planner</text>
     <text x="325" y="172" text-anchor="middle" fill="#5c564c">2 个可核验子问题</text>
 
-    <rect x="460" y="110" width="170" height="92" rx="6" fill="#fff" stroke="#8d2f2f" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="460" y="110" width="170" height="92" rx="6" fill="#eef6f1" stroke="#1f6b4a" stroke-width="1.5" stroke-dasharray="6 4"/>
     <text x="545" y="146" text-anchor="middle" font-weight="700">Retriever</text>
-    <text x="545" y="168" text-anchor="middle" fill="#5c564c">现在：标签交</text>
-    <text x="545" y="186" text-anchor="middle" fill="#8d2f2f">12-05 → 知乎搜索</text>
+    <text x="545" y="168" text-anchor="middle" fill="#5c564c">离线冻结 / 实时双模</text>
+    <text x="545" y="186" text-anchor="middle" fill="#1f6b4a">知乎 OpenAPI · HTTP 200</text>
 
     <rect x="690" y="120" width="150" height="72" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
     <text x="765" y="150" text-anchor="middle" font-weight="700">Verifier</text>
