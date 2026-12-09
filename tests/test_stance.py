@@ -167,3 +167,18 @@ def test_stance_off_restores_strict_unclassified_mode(live_cli, monkeypatch):
     out = p.run_case("housing")
     assert all(row["stance"] == "unclassified" for row in out["evidence"])
     assert [c["status"] for c in out["claims"]] == ["unsupported", "unsupported"]
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("深圳本地无房买房这个话题讨论很多。本文仅供参考，不代表投资建议。", "unclassified"),
+    ("本地无房买房政策各地细节差异较大。欢迎点赞收藏，有问题可以在评论区交流。", "unclassified"),
+    ("本地没有住房，是否仍然按首套认定？本文仅供参考，不代表投资建议。", "unclassified"),
+    ("本地没有住房，是否仍然按首套认定？其实并不能。", "oppose"),
+])
+def test_boilerplate_footer_never_triggers_false_stance(text, expected):
+    """Off-topic disclaimer or social CTA footers must not flip neutral snippets."""
+    result = stance.classify(text, FIRST)
+    assert result["stance"] == expected
+    if expected == "unclassified":
+        assert result["span"] == ""
+

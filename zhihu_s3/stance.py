@@ -35,6 +35,19 @@ SUPPORT_CUES = (
 )
 QUESTION_STOP = set("是否是不是还会不会吗呢的了和与就还能有")
 _SENTENCE = re.compile(r"[^。！？!?；;\n]+[。！？!?；;]?")
+_BOILERPLATE_CUES = (
+    "仅供参考",
+    "不代表投资建议",
+    "不构成投资建议",
+    "不代表任何",
+    "点赞",
+    "收藏",
+    "评论区",
+    "关注我",
+    "私信",
+    "转载",
+    "侵权",
+)
 
 
 def enabled() -> bool:
@@ -62,6 +75,11 @@ def _has(sentence: str, cues: tuple[str, ...]) -> bool:
     return any(cue in low for cue in cues)
 
 
+def _is_boilerplate(sentence: str) -> bool:
+    low = _norm(sentence)
+    return any(cue in low for cue in _BOILERPLATE_CUES)
+
+
 def classify(text: str, sub: dict) -> dict[str, Any]:
     """Return {"stance", "basis", "span"} for an unlabeled snippet."""
     unclassified = {"stance": "unclassified", "basis": "none", "span": ""}
@@ -70,9 +88,13 @@ def classify(text: str, sub: dict) -> dict[str, Any]:
     sentences = [s.strip() for s in _SENTENCE.findall(text) if s.strip()]
     if not sentences or not _relevant(text, sub):
         return unclassified
-    statements = [s for s in sentences if not s.endswith(("？", "?"))]
-    oppose = [s for s in statements if _has(s, OPPOSE_CUES)]
-    support = [s for s in statements if not _has(s, OPPOSE_CUES) and _has(s, SUPPORT_CUES)]
+    statements = [s for s in sentences if not s.endswith(("？", "?")) and not _is_boilerplate(s)]
+    if not statements:
+        return unclassified
+    relevant_statements = [s for s in statements if _relevant(s, sub)]
+    candidates = relevant_statements if relevant_statements else statements
+    oppose = [s for s in candidates if _has(s, OPPOSE_CUES)]
+    support = [s for s in candidates if not _has(s, OPPOSE_CUES) and _has(s, SUPPORT_CUES)]
     # Prefer a cue sentence that itself names the sub-question topic.
     pick = lambda rows: next((s for s in rows if _relevant(s, sub)), rows[0])
     if oppose and support:

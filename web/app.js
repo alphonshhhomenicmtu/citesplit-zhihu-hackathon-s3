@@ -34,7 +34,8 @@ function el(tag, className, text) {
 function resetOutput() {
   stage.hidden = true;
   drawer.hidden = true;
-  for (const node of [drawerKicker, drawerTitle, drawerText, traceEl, reportEl, conflictsEl, evidenceEl, metricsEl]) {
+  drawerBasis.hidden = true;
+  for (const node of [drawerKicker, drawerTitle, drawerText, drawerBasis, traceEl, reportEl, conflictsEl, evidenceEl, metricsEl]) {
     node.replaceChildren();
   }
   evidenceById = new Map();
@@ -112,7 +113,7 @@ function showReport(result) {
   ]);
   reportEl.append(el("h3", "", result.title));
   for (const claim of result.claims) {
-    const origin = claim.origin === "offline-corpus" ? "（离线样例）" : "";
+    const origin = claim.origin === "offline-corpus" ? "（离线样例）" : (claim.inferred ? "（规则判定）" : "");
     const paragraph = el("p", "", claim.text + "：" + origin + judgments.get(claim.status) + "。");
     for (const id of claim.citations) paragraph.append(citeButton(id));
     reportEl.append(paragraph);
@@ -339,5 +340,8 @@ async function boot() {
 }
 
 document.querySelector("#drawer-close").addEventListener("click", () => { drawer.hidden = true; });
+document.addEventListener?.("keydown", (event) => {
+  if (event.key === "Escape" && !drawer.hidden) drawer.hidden = true;
+});
 retryEl.addEventListener("click", () => retry?.());
 boot();

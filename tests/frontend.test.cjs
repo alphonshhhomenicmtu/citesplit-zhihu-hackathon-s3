@@ -264,3 +264,33 @@ test("annotated or offline evidence keeps the basis line hidden", async () => {
   assert.equal(h.get("#drawer-basis").hidden, true);
   assert.doesNotMatch(h.get("#drawer-kicker").textContent, /规则判定/);
 });
+
+test("report marks rule-inferred live claims and resetOutput clears stale drawerBasis", async () => {
+  const live = data("rag");
+  live.source = "zhihu-cli";
+  live.claims = live.claims.map((claim) => ({ ...claim, origin: "zhihu-cli", inferred: true }));
+  live.evidence = live.evidence.map((row) => ({ ...row, origin: "zhihu-cli", stanceBasis: "lexical-cue", stanceSpan: "原文依据句" }));
+  let mode = "live";
+  const h = await harness((url) => {
+    if (url === "/api/cases") return response(caseRows);
+    return mode === "live" ? response(live) : response("err", 502);
+  });
+  await h.get("#cases").children[0].click();
+  assert.match(h.get("#report").children[1].textContent, /（规则判定）/);
+  h.get("#report").children[1].children[0].click();
+  assert.equal(h.get("#drawer-basis").hidden, false);
+  assert.match(h.get("#drawer-basis").textContent, /原文依据句/);
+
+  // Switching to a failing case must hide and clear drawerBasis cleanly
+  mode = "fail";
+  await h.get("#cases").children[1].click();
+  assert.equal(h.get("#drawer-basis").hidden, true);
+  assert.equal(h.get("#drawer-basis").textContent, "");
+});
+
+test("web/index.html declares a same-origin favicon under strict CSP to prevent 404 or CSP noise", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../web/index.html"), "utf8");
+  assert.match(html, /<link\s+rel="icon"\s+type="image\/svg\+xml"\s+href="\/static\/favicon\.svg"\s*\/>/);
+  assert.equal(fs.existsSync(path.join(__dirname, "../web/favicon.svg")), true);
+});
+

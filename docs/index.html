@@ -358,7 +358,7 @@
     <p class="lede">把一个高争议问题拆成可核验子问题，将支持与反对摘录并排呈现；没有出处编号的句子，绝不写成事实陈述。点选任意案例与引用编号，右侧抽屉即时定位原文出处；页面下方同步展示知乎 OpenAPI 3/3 HTTP 200 实盘联调证据。</p>
     <div class="verified-strip" role="status" aria-label="系统联调与测试核验状态">
       <span class="badge ok">✓ 知乎 OpenAPI 实盘已验证：3/3 HTTP 200 · 0.56–0.78s · 10/10 唯一引用</span>
-      <span class="badge ok">✓ 自动化回归全绿：106/106 pytest · gitleaks 0 密钥泄露</span>
+      <span class="badge ok">✓ 自动化回归全绿：110/110 pytest · gitleaks 0 密钥泄露</span>
       <span class="badge neutral">免登录静态评测沙盘（冻结语料确定性对照）· 实时服务支持 Docker 一键启动</span>
     </div>
     <nav class="materials" aria-label="评审材料与快捷跳转">
@@ -403,7 +403,7 @@
         <div>
           <p class="kicker">VERIFIED LIVE ZHIHU OPENAPI TRACE · 零密钥脱敏留痕</p>
           <h2 id="openapi-title">知乎 OpenAPI 实测联调证据面板</h2>
-          <p class="evidence-sub">为遵守「静态页绝不内嵌密钥」安全红线，上方五题沙盘在 GitHub Pages 上以冻结语料提供免登录、零延迟的确定性机制对照；服务端 <code>zhihu_s3/retriever.py</code> 已实盘对接知乎数据开放平台站内搜索接口，以下为脱敏实测轨迹与 <code>106/106 pytest</code> 工程验证结果。</p>
+          <p class="evidence-sub">为遵守「静态页绝不内嵌密钥」安全红线，上方五题沙盘在 GitHub Pages 上以冻结语料提供免登录、零延迟的确定性机制对照；服务端 <code>zhihu_s3/retriever.py</code> 已实盘对接知乎数据开放平台站内搜索接口，以下为脱敏实测轨迹与 <code>110/110 pytest</code> 工程验证结果。</p>
         </div>
         <span class="badge ok">接口实通 · HTTP 200 · Code 0</span>
       </div>
@@ -421,7 +421,7 @@
         </div>
         <div class="kpi-box">
           <div class="kpi-label">全量自动化回归</div>
-          <div class="kpi-val">106 / 106 PASS</div>
+          <div class="kpi-val">110 / 110 PASS</div>
           <div class="kpi-note">88 项核心/前端回归 + 18 项 OpenAPI 与脱敏安全测试</div>
         </div>
         <div class="kpi-box">
@@ -457,7 +457,7 @@
         </div>
         <pre id="launch-cmd" class="deploy-cmd">git clone https://github.com/alphonshhhomenicmtu/citesplit-zhihu-hackathon-s3.git
 cd citesplit-zhihu-hackathon-s3
-python3 -m pytest -q                              # 106/106 PASS（含 Node.js 前端与 18 项安全测试）
+python3 -m pytest -q                              # 110/110 PASS（含 14/14 Node.js 前端与 18 项安全测试）
 ZHIHU_RETRIEVER_MODE=zhihu-cli python3 app.py     # 自动读取 ~/.config/zhihu-cli/token 或 ZHIHU_ACCESS_SECRET
 # 或容器化部署：
 docker build -t citesplit . && docker run -d -p 8791:8791 -e ZHIHU_RETRIEVER_MODE=zhihu-cli -e CITESPLIT_RATE_PER_MIN=20 --env-file /etc/citesplit/zhihu.env citesplit</pre>
@@ -1461,12 +1461,12 @@ docker build -t citesplit . && docker run -d -p 8791:8791 -e ZHIHU_RETRIEVER_MOD
       {
         id: "r5",
         tab: "R5 · 429 冷却与安全",
-        heading: "实盘超时降级、真实上游 429 限流冷却与 106/106 回归测试",
+        heading: "实盘超时降级、真实上游 429 限流冷却与 110/110 回归测试",
         meta: [
           ["超时注入实测", "ZHIHU_RETRIEVE_TIMEOUT_S=0.05 -> 0.231s 平稳回退离线语料，fallbackReason=timeout", "ok"],
           ["真实上游限流实测", "短窗 ~9 次实盘请求触发限流 -> POST /api/run 返回 HTTP 200（423ms），激活 30s 冷却", "ok"],
           ["非法凭据映射", "官方 HTTP 200 Code:20001 -> RetrievalError(\"auth-required\") from None，零密钥回显", "ok"],
-          ["自动化回归", "106/106 pytest PASS（88 项核心 + Node.js 前端回归 + 18 项 OpenAPI 与安全测试）", "ok"],
+          ["自动化回归", "110/110 pytest PASS（含 14/14 Node.js 前端抽屉回归与 18 项 OpenAPI 安全测试）", "ok"],
           ["仓库防泄露扫描", "gitleaks detect（全量 Git 历史 + 工作区）：0 leaks found；凭据文件强制 POSIX 0600", "ok"],
         ],
         urls: [],
@@ -1486,7 +1486,7 @@ docker build -t citesplit . && docker run -d -p 8791:8791 -e ZHIHU_RETRIEVER_MOD
           "",
           "# 2. 自动化测试与零泄露扫描",
           "$ python3 -m pytest -q",
-          "106 passed (0 failed, 0 skipped)",
+          "110 passed (0 failed, 0 skipped)",
           "$ gitleaks detect --source . --redact",
           "no leaks found (0 leaks)",
         ].join("\n"),
